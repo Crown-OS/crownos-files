@@ -20,6 +20,9 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     app::{
         listing::{AfterChange, apply_ops, resolve_after_change},
+        path_suggestions::{
+            PathSuggestions, SuggestionRequest, adopt_suggestions, find_suggestions,
+        },
         properties::{FileFacts, adopt_facts, adopt_folder_size, inspect, measure_folder},
         search::{Found, SearchRequest, finish_search, run_search},
         storage::DiskSpace,
@@ -72,6 +75,8 @@ pub enum Task {
     },
     /// Finds what matches under a folder, streaming as it goes.
     Search(SearchRequest),
+    /// Finds the folders that continue a path typed in the path field.
+    SuggestFolders(SuggestionRequest),
 }
 
 #[derive(Debug)]
@@ -97,6 +102,7 @@ pub enum TaskDone {
     Inspected(PathBuf, FileFacts),
     FolderMeasured(PathBuf, u64),
     Found(Ticket, Found),
+    FoldersSuggested(PathSuggestions),
 }
 
 /// Serves `tasks` until the window closes, each one concurrently.
@@ -180,6 +186,11 @@ async fn perform(task: Task) -> Option<TaskDone> {
                 .ok()?;
             TaskDone::Inspected(path, facts)
         }
+        Task::SuggestFolders(request) => TaskDone::FoldersSuggested(
+            spawn_blocking(move || find_suggestions(request))
+                .await
+                .ok()?,
+        ),
         Task::MeasureFolder { path, cancel } => {
             let measured = path.clone();
             let bytes = spawn_blocking(move || measure_folder(&measured, &cancel))
@@ -249,6 +260,7 @@ pub fn finish_tasks(cx: &mut Cx, store: Store, burst: Vec<TaskDone>) {
             }
             TaskDone::Inspected(path, facts) => adopt_facts(cx, store, &path, facts),
             TaskDone::FolderMeasured(path, bytes) => adopt_folder_size(cx, store, &path, bytes),
+            TaskDone::FoldersSuggested(suggestions) => adopt_suggestions(cx, store, suggestions),
         }
     }
 }

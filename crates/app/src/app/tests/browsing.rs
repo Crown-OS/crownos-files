@@ -360,6 +360,7 @@ fn f2_renames_inline_and_escape_cancels() {
 fn ctrl_l_edits_the_path_and_escape_restores_the_crumbs() {
     let mut window = window();
     window.click("Brand").key("Ctrl+L");
+    window.serve_folder_suggestions();
     let field = role(Role::SearchField).name("Location");
     assert!(window.app.exists(field.clone()));
     let typed = window.app.find(field.clone()).value.unwrap_or_default();

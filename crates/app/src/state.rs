@@ -16,10 +16,10 @@ use crate::{
     app::{
         config_sync::sort_order, conflicts::Conflicts, deleting::Deletion, drag_drop::Dragging,
         drives::Drives, editing::Editing, file_jobs::Jobs, listing::AfterChange,
-        navigation::has_parent, opening::Opening, peers::Peers, pinning::pinned_in,
-        privilege::ElevationPrompt, properties::Properties, quick_look::QuickLookState,
-        search::Searching, storage::Storage, tagging::Tagging, tasks::Task, thumbnails::Thumbnails,
-        type_ahead::TypeAhead,
+        navigation::has_parent, opening::Opening, path_suggestions::PathSuggestions, peers::Peers,
+        pinning::pinned_in, privilege::ElevationPrompt, properties::Properties,
+        quick_look::QuickLookState, search::Searching, storage::Storage, tagging::Tagging,
+        tasks::Task, thumbnails::Thumbnails, type_ahead::TypeAhead,
     },
     fs::engine::EngineCmd,
     model::{
@@ -70,6 +70,8 @@ pub struct Store {
     pub properties: Properties,
     pub editing: Signal<Editing>,
     pub edit_text: Signal<String>,
+    /// The folders the path field suggests for the latest text the task worker read.
+    pub path_suggestions: Signal<PathSuggestions>,
     pub menu: Signal<Option<Point>>,
     pub band: Signal<Option<Rect>>,
     pub scroll: ScrollHandle,
@@ -133,6 +135,7 @@ impl Store {
             properties: Properties::new(cx),
             editing: cx.signal(Editing::Nothing),
             edit_text: cx.signal(String::new()),
+            path_suggestions: cx.signal(PathSuggestions::default()),
             menu: cx.signal(None),
             band: cx.signal(None),
             scroll: ScrollHandle::new(cx),

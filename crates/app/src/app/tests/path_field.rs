@@ -6,7 +6,10 @@ use std::path::PathBuf;
 use crowntest::{Query, Role, role};
 
 use super::window::{Window, window};
-use crate::app::fixtures::LAUNCH;
+use crate::app::{
+    fixtures::LAUNCH,
+    path_suggestions::{PathSuggestions, adopt_suggestions},
+};
 
 fn location() -> Query {
     role(Role::SearchField).name("Location")
@@ -25,6 +28,12 @@ fn type_path(window: &mut Window, relative: &str) {
     let typed = in_home(window, relative);
     window.key("Ctrl+L");
     window.app.press_key("Ctrl+A").type_text(&typed).settle();
+    window.serve_folder_suggestions();
+}
+
+fn press(window: &mut Window, key: &str) {
+    window.app.press_key(key).settle();
+    window.serve_folder_suggestions();
 }
 
 #[test]
@@ -68,11 +77,46 @@ fn enter_opens_the_typed_folder_and_puts_the_path_bar_back() {
 fn tab_completes_the_first_folder_that_continues_the_path() {
     let mut window = window();
     type_path(&mut window, "Doc");
-    window.app.press_key("Tab").settle();
+    press(&mut window, "Tab");
     assert_eq!(
         window.app.find(location()).value,
         Some(in_home(&window, "Documents/"))
     );
+}
+
+#[test]
+fn tab_completes_a_folder_typed_in_another_case_with_its_own_spelling() {
+    let mut window = window();
+    type_path(&mut window, "doc");
+    press(&mut window, "Tab");
+    assert_eq!(
+        window.app.find(location()).value,
+        Some(in_home(&window, "Documents/"))
+    );
+    window.app.type_text("La").settle();
+    window.serve_folder_suggestions();
+    assert_eq!(
+        window.app.find(location()).value,
+        Some(in_home(&window, "Documents/La"))
+    );
+}
+
+#[test]
+fn suggestions_found_for_older_text_are_dropped() {
+    let mut window = window();
+    type_path(&mut window, "Mu");
+    let late = PathSuggestions {
+        typed: in_home(&window, "Do"),
+        cwd: Some(window.dir(LAUNCH)),
+        folders: vec![in_home(&window, "Documents/")],
+        names_folder: false,
+    };
+    window.answer(|cx, store| adopt_suggestions(cx, store, late));
+    window.app.settle();
+    let documents = role(Role::ListItem).name(in_home(&window, "Documents/"));
+    let music = role(Role::ListItem).name(in_home(&window, "Music/"));
+    assert!(!window.app.exists(documents));
+    assert!(window.app.exists(music));
 }
 
 #[test]

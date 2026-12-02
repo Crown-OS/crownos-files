@@ -34,6 +34,22 @@ pub fn folder_suggestions(typed: &str, cwd: &Path, home: Option<&Path>) -> Vec<S
         .collect()
 }
 
+/// `typed` followed by the rest of `folder`, when `folder` starts with `typed` in any case. The
+/// typed text stays as it is, so that the rest can show after it.
+pub fn completion_of(typed: &str, folder: &str) -> Option<String> {
+    let mut folder_chars = folder.char_indices();
+    for typed_char in typed.chars() {
+        let (_, folder_char) = folder_chars.next()?;
+        if !typed_char.to_lowercase().eq(folder_char.to_lowercase()) {
+            return None;
+        }
+    }
+    let rest = folder_chars
+        .next()
+        .map_or("", |(start, _)| &folder[start..]);
+    Some(format!("{typed}{rest}"))
+}
+
 /// The start of `typed` up to the deepest folder that exists, and the name after it.
 fn split_at_existing_folder<'a>(
     typed: &'a str,
@@ -181,6 +197,19 @@ mod tests {
     fn a_relative_name_completes_from_the_open_folder() {
         let home = home();
         assert_eq!(suggested(&home, "Mu"), ["Music/"]);
+    }
+
+    #[test]
+    fn a_completion_keeps_the_typed_case_and_adds_the_rest_of_the_folder() {
+        assert_eq!(
+            completion_of("~/doc", "~/Documents/").as_deref(),
+            Some("~/documents/")
+        );
+        assert_eq!(
+            completion_of("~/Doc", "~/Documents/").as_deref(),
+            Some("~/Documents/")
+        );
+        assert_eq!(completion_of("~/Mu", "~/Documents/"), None);
     }
 
     #[test]
