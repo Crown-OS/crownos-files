@@ -18,8 +18,8 @@ use crate::{
 
 /// The search field's height, which the history buttons share.
 const FIELD_HEIGHT: f32 = 34.0;
-const SEARCH_WIDTH: f32 = 320.0;
-const SEARCH_FOCUSED_WIDTH: f32 = 440.0;
+const SEARCH_WIDTH: f32 = 240.0;
+const SEARCH_FOCUSED_WIDTH: f32 = 480.0;
 const SEARCH_MIN_WIDTH: f32 = 160.0;
 const VIEW_MODES: [ViewMode; 2] = [ViewMode::Grid, ViewMode::List];
 
@@ -107,7 +107,8 @@ fn view_switch(cx: &mut Cx, store: Store) -> impl View + use<> {
     .label("View")
 }
 
-/// Search: an instant filter of this folder, wider while in use, narrower when the header is.
+/// Search: an instant filter of this folder. It grows to both sides while in use, and goes back
+/// to its short width when it loses focus with nothing typed. It narrows with the header.
 fn search_box(store: Store) -> impl View {
     focus_slot(
         search(store.query).placeholder("Search").stretch(),

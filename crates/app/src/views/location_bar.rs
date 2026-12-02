@@ -1,23 +1,32 @@
-//! The path of the open folder under the file list, or the path typed after Ctrl+L.
+//! The path of the open folder in a strip along the top of the file card, or the path field
+//! while a path is typed: after Ctrl+L, or a double click on the current folder.
 
-use std::{path::Path, sync::Arc};
+use std::{
+    path::Path,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use crownui::{
-    kit::{FieldShape, PathBarOptions, PathSegment, TextInputOptions, icons, path_bar, text_input},
-    prelude::{Cx, Listeners, Runtime, Semantic, Styled, View, bind, show},
+    kit::{PathBarOptions, PathSegment, icons, path_bar},
+    prelude::{Cx, Runtime, Styled, View, bind, component, show},
 };
 
 use crate::{
     app::{
         drag_drop::{drag_over_folder, drop_on_folder},
-        editing::{Editing, cancel, commit},
+        editing::{Editing, start_path_edit},
         navigation::open_dir,
         virtual_folder::VirtualFolder,
     },
     state::Store,
     util::breadcrumbs::breadcrumbs,
-    views::focus_slot::{FocusSlotOptions, autofocused},
+    views::{metrics::STATUS_HEIGHT, path_field::path_field},
 };
+
+/// A double click this soon after a crumb click opened another folder was aimed at that
+/// crumb, not at the folder that is now current.
+const DOUBLE_CLICK_INTERVAL: Duration = Duration::from_millis(500);
 
 fn segments(runtime: &mut Runtime, store: Store) -> Vec<PathSegment> {
     let home = store.places.with(runtime, |places| places.home.clone());
@@ -48,9 +57,13 @@ pub fn location_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
             shown.set(runtime, next);
         }
     });
+    let opened_by_click = cx.store(None::<Instant>);
     let crumbs = move || {
         path_bar(shown, move |cx, index| {
             if let Some(dir) = crumb_path(cx, store, index) {
+                if store.dir(cx) != dir {
+                    opened_by_click.update(cx, |at| *at = Some(Instant::now()));
+                }
                 open_dir(cx, store, dir);
             }
         })
@@ -64,18 +77,16 @@ pub fn location_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
                 drop_on_folder(cx, store, &dir, event);
             }
         })
+        .on_segment_double_click(move |cx, index| {
+            let just_opened = opened_by_click.with(cx, |at| {
+                at.is_some_and(|at| at.elapsed() < DOUBLE_CLICK_INTERVAL)
+            });
+            if !just_opened && index + 1 == shown.with(cx, Vec::len) {
+                start_path_edit(cx, store);
+            }
+        })
     };
-    let editor = move || {
-        autofocused(
-            text_input(store.edit_text)
-                .shape(FieldShape::Pill)
-                .stretch()
-                .label("Location")
-                .on_submit(move |cx, _| commit(cx, store)),
-        )
-        .on_focus_out(move |cx| cancel(cx, store))
-        .flex_1()
-    };
+    let editor = move || component(move |cx| path_field(cx, store));
     show(
         bind(move |runtime: &mut Runtime| store.editing.get(runtime) == Editing::Path),
         editor,
@@ -83,8 +94,9 @@ pub fn location_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
     )
     .flex_row()
     .items_center()
-    .flex_1()
-    .min_w(0.0)
+    .h(STATUS_HEIGHT)
+    .shrink(0.0)
+    .px(10.0)
 }
 
 /// The folder the path bar's segment `index` stands for.

@@ -4,6 +4,7 @@ mod devices;
 mod drag_drop;
 mod jobs;
 mod opening;
+mod path_field;
 mod properties;
 mod send_to;
 mod storage;

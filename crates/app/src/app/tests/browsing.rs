@@ -10,7 +10,7 @@ use crownui::{
     prelude::component,
 };
 
-use super::window::{CTRL, HEIGHT, LISTED, SHIFT, WIDTH, window, window_with};
+use super::window::{CTRL, HEIGHT, LISTED, SHIFT, WIDTH, Window, window, window_with};
 use crate::{
     app::{
         fixtures::{LAUNCH, mockup_home, mockup_store},
@@ -123,23 +123,59 @@ fn ctrl_h_shows_and_hides_hidden_files() {
 }
 
 #[test]
-fn the_focused_search_widens_without_covering_the_history_buttons() {
+fn the_path_bar_spans_the_files_under_the_toolbar() {
+    let mut window = window();
+    let path = window.app.find(role(Role::Group).name("Path")).bounds;
+    let up = window.app.find(role(Role::Button).name("Up")).bounds;
+    let files = window.app.find(role(Role::List).name("Files")).bounds;
+    assert!(path.min_y() > up.max_y(), "{path:?} is not under {up:?}");
+    assert!(path.max_y() <= files.min_y(), "{path:?} overlaps {files:?}");
+    assert!(
+        path.size.width > files.size.width / 2.0,
+        "{path:?} is narrow"
+    );
+}
+
+#[test]
+fn the_search_bar_grows_to_both_sides_while_in_use() {
     let mut window = window();
     let resting = window.app.find(role(Role::SearchField)).bounds;
-    window
-        .app
-        .focus(role(Role::SearchField))
-        .type_text("a")
-        .settle();
+    window.app.focus(role(Role::SearchField)).settle();
     let focused = window.app.find(role(Role::SearchField)).bounds;
     let up = window.app.find(role(Role::Button).name("Up")).bounds;
     let view = window.app.find(role(Role::Group).name("View")).bounds;
     assert!(focused.size.width > resting.size.width);
+    assert!(focused.min_x() < resting.min_x());
+    assert!(focused.max_x() > resting.max_x());
     assert!(focused.min_x() >= up.max_x(), "{focused:?} overlaps {up:?}");
     assert!(
         focused.max_x() <= view.min_x(),
         "{focused:?} overlaps {view:?}"
     );
+}
+
+#[test]
+fn the_search_bar_shrinks_when_left_empty_or_on_escape() {
+    let mut window = window();
+    let resting = window.app.find(role(Role::SearchField)).bounds;
+    let width = |window: &mut Window| window.app.find(role(Role::SearchField)).bounds.size.width;
+    window
+        .app
+        .focus(role(Role::SearchField))
+        .type_text("launch")
+        .settle();
+    window.focus_files();
+    assert!(
+        width(&mut window) > resting.size.width,
+        "a query keeps it wide"
+    );
+    window.app.focus(role(Role::SearchField)).settle();
+    window.key("Escape");
+    assert_eq!(width(&mut window), resting.size.width);
+    assert_eq!(window.status(), "16 items");
+    window.app.focus(role(Role::SearchField)).settle();
+    window.focus_files();
+    assert_eq!(width(&mut window), resting.size.width);
 }
 
 #[test]
@@ -324,10 +360,15 @@ fn f2_renames_inline_and_escape_cancels() {
 fn ctrl_l_edits_the_path_and_escape_restores_the_crumbs() {
     let mut window = window();
     window.click("Brand").key("Ctrl+L");
-    let field = role(Role::TextField).name("Location");
+    let field = role(Role::SearchField).name("Location");
     assert!(window.app.exists(field.clone()));
     let typed = window.app.find(field.clone()).value.unwrap_or_default();
     assert!(typed.ends_with(LAUNCH), "{typed}");
+    window.key("Escape");
+    assert!(
+        window.app.exists(field.clone()),
+        "the first Escape folds the suggestions"
+    );
     window.key("Escape");
     assert!(!window.app.exists(field));
     assert!(window.app.exists(role(Role::Button).name("Launch")));
@@ -352,7 +393,7 @@ fn dragging_over_the_empty_area_selects_with_a_rubber_band() {
     let list = window.app.find(role(Role::List).name("Files")).bounds;
     let last = window.app.find(window.entry("release-notes.md")).bounds;
     let first_of_row = window.app.find(window.entry("Brand")).bounds;
-    let below = last.max_y() + 20.0;
+    let below = last.max_y() + 12.0;
     assert!(below < list.max_y(), "there is empty space under the grid");
     window
         .app
