@@ -11,6 +11,7 @@ use crate::{
     },
     model::sort::{SortKey, SortOrder},
     state::Store,
+    util::zoom::Zoom,
 };
 
 pub fn sort_order(files: &Files) -> SortOrder {
@@ -33,13 +34,20 @@ pub fn sync_config(cx: &mut Cx, store: Store, files: Files) {
     let known = cx.store(files.clone());
     cx.effect(move |runtime| {
         let view_mode = store.view_mode.get(runtime);
+        let grid_zoom = store.grid_zoom.get(runtime).factor();
+        let list_zoom = store.list_zoom.get(runtime).factor();
         let show_hidden = store.show_hidden.get(runtime);
         let pinned = store.pinned.get(runtime);
         let edited = known.update(runtime, |known| {
             let repinned = !same_pins(&known.pinned, &pinned);
-            let changed =
-                repinned || known.view_mode != view_mode || known.show_hidden != show_hidden;
+            let changed = repinned
+                || known.view_mode != view_mode
+                || known.show_hidden != show_hidden
+                || Zoom::nearest(known.grid_zoom).factor() != grid_zoom
+                || Zoom::nearest(known.list_zoom).factor() != list_zoom;
             known.view_mode = view_mode;
+            known.grid_zoom = grid_zoom;
+            known.list_zoom = list_zoom;
             known.show_hidden = show_hidden;
             if repinned {
                 known.pinned = pinned.iter().map(|dir| dir.to_path_buf()).collect();
@@ -72,7 +80,7 @@ fn follow(
     });
 }
 
-fn apply(cx: &mut Cx, store: Store, files: &Files) {
+pub(crate) fn apply(cx: &mut Cx, store: Store, files: &Files) {
     if store.confirm_permanent_delete.get(cx) != files.confirm_permanent_delete {
         store
             .confirm_permanent_delete
@@ -80,6 +88,15 @@ fn apply(cx: &mut Cx, store: Store, files: &Files) {
     }
     if store.view_mode.get(cx) != files.view_mode {
         store.view_mode.set(cx, files.view_mode);
+    }
+    for (signal, saved) in [
+        (store.grid_zoom, files.grid_zoom),
+        (store.list_zoom, files.list_zoom),
+    ] {
+        let zoom = Zoom::nearest(saved);
+        if signal.get(cx) != zoom {
+            signal.set(cx, zoom);
+        }
     }
     if store.tags.with(cx, |tags| *tags != files.tags) {
         store.tags.set(cx, files.tags.clone());

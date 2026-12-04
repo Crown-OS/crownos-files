@@ -13,5 +13,6 @@ pub mod svg_raster;
 pub mod theme;
 pub mod thumb_store;
 pub mod worker;
+pub mod zoom;
 
 pub use crownos_files_core::util::{clipboard_payload, hash, human_size, local_time, xdg_dirs};

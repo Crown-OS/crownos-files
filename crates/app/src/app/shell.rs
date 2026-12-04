@@ -18,6 +18,7 @@ use crate::{
         tagging::follow_visible_tags,
         thumbnails::follow_visible,
         unlock::follow_unlock_dismissal,
+        zoom::follow_zoom,
     },
     state::Store,
     util::theme::tint,
@@ -42,6 +43,7 @@ use crate::{
 pub fn shell(cx: &mut Cx, store: Store) -> impl View + use<> {
     cx.effect(move |runtime| reorder(runtime, store));
     follow_visible(cx, store);
+    follow_zoom(cx, store);
     follow_selection(cx, store);
     follow_dismissal(cx, store);
     follow_visible_tags(cx, store);

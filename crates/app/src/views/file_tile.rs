@@ -12,14 +12,17 @@ use crate::{
         selection::{click, ensure_selected},
     },
     state::Store,
-    util::theme::{drop_wash, hover_wash, selected_wash, tint},
+    util::{
+        theme::{drop_wash, hover_wash, selected_wash, tint},
+        zoom::Zoom,
+    },
     views::{
         drop_target::folder_drop_target,
         entry_facts::EntryFacts,
         entry_picture::entry_picture,
         entry_state::{is_renaming, is_selected, selection_value},
         file_menu::open_menu,
-        metrics::{THUMB_WELL, TILE_GLYPH_SCALE},
+        metrics::{thumb_well, tile_glyph_scale},
         rename_field::rename_field,
     },
 };
@@ -28,21 +31,22 @@ const NAME_SIZE: f32 = 14.0;
 const META_SIZE: f32 = 12.0;
 
 /// One cell of the icon grid: the thumbnail well, the name pill and the size.
-pub fn file_tile(cx: &mut Cx, store: Store, position: usize) -> AnyView {
+pub fn file_tile(cx: &mut Cx, store: Store, position: usize, zoom: Zoom) -> AnyView {
     let theme = use_theme(cx);
     let facts = EntryFacts::at(cx, store, position);
     let hovered = cx.signal(false);
     let drop_hovered = cx.signal(false);
     let selected = move |runtime: &mut Runtime| is_selected(runtime, store, position);
 
+    let well_size = thumb_well(zoom);
     let well = vstack(entry_picture(
         store,
         facts.glyph,
         facts.thumb.clone(),
-        TILE_GLYPH_SCALE,
+        tile_glyph_scale(zoom),
     ))
-    .w(THUMB_WELL.width)
-    .h(THUMB_WELL.height)
+    .w(well_size.width)
+    .h(well_size.height)
     .items_center()
     .justify_center()
     .rounded(10.0)

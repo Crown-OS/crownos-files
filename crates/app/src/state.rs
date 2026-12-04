@@ -26,7 +26,7 @@ use crate::{
         backstack::Backstack, folder::Folder, history::History, places::Places, sort::SortOrder,
         trash::TrashedItem, view_options::ViewOptions,
     },
-    util::friendly_date::Today,
+    util::{friendly_date::Today, zoom::Zoom},
     views::{file_menu::MenuPage, focus_slot::FocusSlot},
 };
 
@@ -56,6 +56,11 @@ pub struct Store {
     pub selection_rev: Signal<u64>,
     pub navigation: Signal<NavigationState>,
     pub view_mode: Signal<ViewMode>,
+    /// The zoom of the icon view and of the list view, kept apart.
+    pub grid_zoom: Signal<Zoom>,
+    pub list_zoom: Signal<Zoom>,
+    /// A zoom step waits for the view to lay out, to bring the cursor back into view.
+    pub zoomed: Cell<bool>,
     pub show_hidden: Signal<bool>,
     pub sort: Signal<SortOrder>,
     pub query: Signal<String>,
@@ -120,6 +125,9 @@ impl Store {
                 ..NavigationState::default()
             }),
             view_mode: cx.signal(files.view_mode),
+            grid_zoom: cx.signal(Zoom::nearest(files.grid_zoom)),
+            list_zoom: cx.signal(Zoom::nearest(files.list_zoom)),
+            zoomed: cx.store(false),
             show_hidden: cx.signal(files.show_hidden),
             sort: cx.signal(sort),
             query: cx.signal(String::new()),
@@ -172,5 +180,18 @@ impl Store {
 
     pub fn dir(self, runtime: &Runtime) -> Arc<Path> {
         self.folder.with(runtime, |folder| folder.dir().clone())
+    }
+
+    /// The zoom signal of the view mode showing.
+    pub fn zoom_signal(self, runtime: &mut Runtime) -> Signal<Zoom> {
+        match self.view_mode.get(runtime) {
+            ViewMode::Grid => self.grid_zoom,
+            ViewMode::List => self.list_zoom,
+        }
+    }
+
+    /// The zoom of the view mode showing.
+    pub fn zoom(self, runtime: &mut Runtime) -> Zoom {
+        self.zoom_signal(runtime).get(runtime)
     }
 }

@@ -12,14 +12,17 @@ use crate::{
         selection::{click, ensure_selected},
     },
     state::Store,
-    util::theme::{drop_wash, hover_wash, stripe_wash},
+    util::{
+        theme::{drop_wash, hover_wash, stripe_wash},
+        zoom::Zoom,
+    },
     views::{
         drop_target::folder_drop_target,
         entry_facts::EntryFacts,
         entry_picture::entry_picture,
         entry_state::{is_renaming, is_selected, selection_value},
         file_menu::open_menu,
-        metrics::{LIST_GLYPH_SCALE, LIST_ICON, ROW_HEIGHT},
+        metrics::{list_glyph_scale, list_icon, row_height},
         rename_field::rename_field,
     },
 };
@@ -31,7 +34,7 @@ const NAME_SIZE: f32 = 14.0;
 const DETAIL_SIZE: f32 = 13.0;
 
 /// One row of the list view: glyph, name, kind, date and size.
-pub fn list_row(cx: &mut Cx, store: Store, position: usize) -> AnyView {
+pub fn list_row(cx: &mut Cx, store: Store, position: usize, zoom: Zoom) -> AnyView {
     let theme = use_theme(cx);
     let facts = EntryFacts::at(cx, store, position);
     let hovered = cx.signal(false);
@@ -57,14 +60,16 @@ pub fn list_row(cx: &mut Cx, store: Store, position: usize) -> AnyView {
             .truncate()
     };
 
+    let icon_size = list_icon(zoom);
+    let height = row_height(zoom);
     let icon = vstack(entry_picture(
         store,
         facts.glyph,
         facts.thumb.clone(),
-        LIST_GLYPH_SCALE,
+        list_glyph_scale(zoom),
     ))
-    .w(LIST_ICON)
-    .h(LIST_ICON)
+    .w(icon_size)
+    .h(icon_size)
     .shrink(0.0)
     .items_center()
     .justify_center();
@@ -99,8 +104,8 @@ pub fn list_row(cx: &mut Cx, store: Store, position: usize) -> AnyView {
     .items_center()
     .gap(12.0)
     .px(14.0)
-    .h(ROW_HEIGHT)
-    .rounded(ROW_HEIGHT / 2.0)
+    .h(height)
+    .rounded(height / 2.0)
     .font_family(INTER_FAMILY)
     .bg(bind(move |runtime: &mut Runtime| {
         let selected = selected(runtime);

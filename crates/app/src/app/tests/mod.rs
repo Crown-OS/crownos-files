@@ -11,3 +11,4 @@ mod tags;
 mod thumbnails;
 mod trash;
 mod window;
+mod zoom;

@@ -5,7 +5,7 @@ use crownconfig::ViewMode;
 use crownui::{
     kit::{TEXT_SIZE, use_theme},
     prelude::{
-        Cx, Listeners, Point, Role, Runtime, Semantic, Styled, View, bind, show, text, vstack,
+        Cx, Listeners, Point, Role, Runtime, Semantic, Styled, View, bind, keyed, text, vstack,
         zstack,
     },
 };
@@ -17,7 +17,7 @@ use crate::{
     },
     model::folder::Stage,
     state::Store,
-    util::theme::tint,
+    util::{theme::tint, zoom::Zoom},
     views::{
         drive_busy_callout::drive_busy_callout,
         elevation_callout::elevation_callout,
@@ -33,10 +33,13 @@ use crate::{
 pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
     let theme = use_theme(cx);
     let anchor = cx.store(None::<Point>);
-    let views = show(
-        bind(move |runtime: &mut Runtime| store.view_mode.get(runtime) == ViewMode::Grid),
-        move || file_grid(store),
-        move || file_list(store),
+    // Rebuilt for each view mode and zoom: the lazy views take their cell size when they mount.
+    let views = keyed(
+        move |runtime| (store.view_mode.get(runtime), store.zoom(runtime)),
+        move |_, (mode, zoom): (ViewMode, Zoom)| match mode {
+            ViewMode::Grid => file_grid(store, zoom).boxed(),
+            ViewMode::List => file_list(store, zoom).boxed(),
+        },
     )
     .flex_col()
     .w_full()

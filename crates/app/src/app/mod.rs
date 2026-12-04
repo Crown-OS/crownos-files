@@ -40,6 +40,7 @@ pub mod thumbnails;
 pub mod type_ahead;
 pub mod unlock;
 pub mod virtual_folder;
+pub mod zoom;
 
 pub use root::root;
 pub use shell::shell;
