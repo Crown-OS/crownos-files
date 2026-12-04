@@ -7,8 +7,10 @@ use crowntest::{Role, name, role, text};
 use crownui::{
     ext::Modifiers,
     kit::{Theme, provide_theme},
-    prelude::component,
+    prelude::{Point, Vector, component},
 };
+use input::{AxisSource, PointerButton, PointerEvent, WheelDelta, WheelEvent};
+use windowing::WindowEvent;
 
 use super::window::{CTRL, HEIGHT, LISTED, SHIFT, WIDTH, window, window_with};
 use crate::{
@@ -462,4 +464,142 @@ fn render_the_mockup() {
         let png = impeller::encode_png(&pixels).unwrap();
         std::fs::write(Path::new(&out).join(format!("{shot}.png")), png).unwrap();
     }
+}
+
+/// A two-finger swipe right over the file area goes back in the folder history.
+#[test]
+fn a_swipe_right_goes_back() {
+    let mut window = window();
+    window.engine_commands();
+    window
+        .app
+        .click(role(Role::Button).name("Documents"))
+        .settle();
+    let documents = window.dir("Documents");
+    assert_eq!(window.store.dir(window.app.ui().cx()), documents);
+
+    window
+        .app
+        .finger_scroll(Point::new(550.0, 400.0), Vector::new(-15.0, 0.0), 10)
+        .finger_lift(Point::new(550.0, 400.0));
+    window.app.settle();
+    assert_eq!(
+        window.store.dir(window.app.ui().cx()),
+        window.dir(LAUNCH),
+        "a committed swipe right navigates back"
+    );
+}
+
+/// A swipe let go before the threshold springs back and keeps the folder.
+#[test]
+fn a_short_swipe_does_not_navigate() {
+    let mut window = window();
+    window.engine_commands();
+    window
+        .app
+        .click(role(Role::Button).name("Documents"))
+        .settle();
+    let documents = window.dir("Documents");
+    window
+        .app
+        .finger_scroll(Point::new(550.0, 400.0), Vector::new(-5.0, 0.0), 5)
+        .finger_lift(Point::new(550.0, 400.0));
+    window.app.settle();
+    assert_eq!(
+        window.store.dir(window.app.ui().cx()),
+        documents,
+        "25 px is under the 100 px threshold"
+    );
+}
+
+/// A mostly vertical swipe keeps scrolling the grid instead of navigating.
+#[test]
+fn a_vertical_swipe_does_not_navigate() {
+    let mut window = window();
+    window.engine_commands();
+    window
+        .app
+        .click(role(Role::Button).name("Documents"))
+        .settle();
+    let documents = window.dir("Documents");
+    window
+        .app
+        .finger_scroll(Point::new(550.0, 400.0), Vector::new(1.0, 10.0), 10)
+        .finger_lift(Point::new(550.0, 400.0));
+    window.app.settle();
+    assert_eq!(window.store.dir(window.app.ui().cx()), documents);
+}
+
+/// With no history behind, even a full swipe never navigates.
+#[test]
+fn a_swipe_without_history_never_navigates() {
+    let mut window = window();
+    window.engine_commands();
+    assert!(
+        window
+            .app
+            .find(role(Role::Button).name("Back"))
+            .states
+            .disabled
+    );
+    window
+        .app
+        .finger_scroll(Point::new(550.0, 400.0), Vector::new(-15.0, 0.0), 10)
+        .finger_lift(Point::new(550.0, 400.0));
+    window.app.settle();
+    assert_eq!(window.store.dir(window.app.ui().cx()), window.dir(LAUNCH));
+}
+
+/// A notched wheel never starts the gesture.
+#[test]
+fn a_wheel_swipe_does_not_navigate() {
+    let mut window = window();
+    window.engine_commands();
+    window
+        .app
+        .click(role(Role::Button).name("Documents"))
+        .settle();
+    let documents = window.dir("Documents");
+    window.app.deliver(WindowEvent::Wheel(WheelEvent {
+        delta: WheelDelta::Lines(Vector::new(-5.0, 0.0)),
+        position: Point::new(550.0, 400.0),
+        modifiers: Modifiers::NONE,
+        source: AxisSource::Wheel,
+        stop: false,
+        timestamp: std::time::Duration::ZERO,
+    }));
+    window.app.settle();
+    assert_eq!(window.store.dir(window.app.ui().cx()), documents);
+}
+
+/// The mouse's side buttons go back and forward.
+#[test]
+fn the_mouse_side_buttons_navigate() {
+    let mut window = window();
+    window.engine_commands();
+    window
+        .app
+        .click(role(Role::Button).name("Documents"))
+        .settle();
+    let documents = window.dir("Documents");
+    window.app.deliver(WindowEvent::PointerDown(PointerEvent {
+        button: Some(PointerButton::Back),
+        ..PointerEvent::mouse(Point::new(550.0, 400.0))
+    }));
+    window.app.settle();
+    assert_eq!(
+        window.store.dir(window.app.ui().cx()),
+        window.dir(LAUNCH),
+        "the back button navigates back"
+    );
+    window.app.deliver(WindowEvent::PointerDown(PointerEvent {
+        button: Some(PointerButton::Forward),
+        ..PointerEvent::mouse(Point::new(550.0, 400.0))
+    }));
+    window.app.settle();
+    assert_eq!(
+        window.store.dir(window.app.ui().cx()),
+        documents,
+        "the forward button navigates forward"
+    );
 }

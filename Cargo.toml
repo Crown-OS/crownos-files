@@ -21,6 +21,8 @@ crownos-preview = { path = "../crownos-preview", default-features = false }
 crowntest = { path = "../crownui/crowntest" }
 impeller = { path = "../crownui/impeller", features = ["static"] }
 crownui = { path = "../crownui/crownui", features = ["static"] }
+input = { path = "../crownui/input" }
+windowing = { path = "../crownui/windowing" }
 
 anyhow = "1"
 bitflags = "2.13"
