@@ -56,6 +56,10 @@ pub struct Store {
     pub selection_rev: Signal<u64>,
     pub navigation: Signal<NavigationState>,
     pub view_mode: Signal<ViewMode>,
+    /// The Details inspector is open.
+    pub details_visible: Signal<bool>,
+    /// The left sidebar shows only icons.
+    pub sidebar_compact: Signal<bool>,
     pub show_hidden: Signal<bool>,
     pub sort: Signal<SortOrder>,
     pub query: Signal<String>,
@@ -120,6 +124,8 @@ impl Store {
                 ..NavigationState::default()
             }),
             view_mode: cx.signal(files.view_mode),
+            details_visible: cx.signal(files.details_visible),
+            sidebar_compact: cx.signal(files.sidebar_compact),
             show_hidden: cx.signal(files.show_hidden),
             sort: cx.signal(sort),
             query: cx.signal(String::new()),

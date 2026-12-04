@@ -1,7 +1,7 @@
 use crownui::{
     kit::{
         Segment, SegmentedBarOptions, WindowRadius, card, icon_muted, icons, segmented_bar,
-        use_theme,
+        use_sidebar_compact, use_theme,
     },
     prelude::{Cx, Runtime, Styled, View, bind, hstack, show, spacer, text, vstack},
 };
@@ -20,6 +20,7 @@ const FALLBACK_RADIUS: f32 = 10.0;
 /// the window like the content card and rounded concentrically with it.
 pub fn storage_card(cx: &mut Cx, store: Store) -> impl View + use<> {
     let theme = use_theme(cx);
+    let compact = use_sidebar_compact(cx);
     let window = cx.environment::<WindowRadius>();
     let radius = move |runtime: &mut Runtime| {
         window.map_or(FALLBACK_RADIUS, |window| {
@@ -98,7 +99,8 @@ pub fn storage_card(cx: &mut Cx, store: Store) -> impl View + use<> {
         .rounded(bind(radius))
     };
     show(
-        bind(move |runtime: &mut Runtime| space(runtime).is_some()),
+        // Icons only: there is no room for the card, so it steps aside while the sidebar is compact.
+        bind(move |runtime: &mut Runtime| space(runtime).is_some() && !compact.get(runtime)),
         body,
         || vstack(()),
     )

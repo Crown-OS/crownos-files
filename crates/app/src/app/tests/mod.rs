@@ -6,6 +6,7 @@ mod jobs;
 mod opening;
 mod properties;
 mod send_to;
+mod sidebars;
 mod storage;
 mod tags;
 mod thumbnails;

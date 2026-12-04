@@ -2,8 +2,8 @@
 //! name, laid out as the kit's `sidebar_brand` lays out its glyph and label.
 
 use crownui::{
-    kit::{GradientStops, INTER_FAMILY, TEXT_SIZE, icon, icons, use_theme},
-    prelude::{AnyView, Cx, Runtime, Size, Styled, View, cover_image, hstack, keyed, text},
+    kit::{GradientStops, INTER_FAMILY, TEXT_SIZE, icon, icons, use_sidebar_compact, use_theme},
+    prelude::{AnyView, Cx, Runtime, Size, Styled, View, bind, cover_image, hstack, keyed, text},
 };
 
 use crate::{
@@ -19,6 +19,7 @@ const LABEL_WEIGHT: u16 = 500;
 
 pub fn app_brand(cx: &mut Cx, store: Store) -> impl View + use<> {
     let theme = use_theme(cx);
+    let compact = use_sidebar_compact(cx);
     hstack((
         keyed(
             move |runtime: &mut Runtime| {
@@ -37,8 +38,14 @@ pub fn app_brand(cx: &mut Cx, store: Store) -> impl View + use<> {
             .text_size(TEXT_SIZE + 1.0)
             .font_family(INTER_FAMILY)
             .font_weight(LABEL_WEIGHT)
+            .opacity(bind(
+                move |runtime: &mut Runtime| {
+                    if compact.get(runtime) { 0.0 } else { 1.0 }
+                },
+            ))
             .text_color(tint(theme, |theme| theme.sidebar.brand_text)),
     ))
+    .overflow_hidden()
     .items_center()
     .gap(ICON_GAP)
     .h(ROW_HEIGHT)

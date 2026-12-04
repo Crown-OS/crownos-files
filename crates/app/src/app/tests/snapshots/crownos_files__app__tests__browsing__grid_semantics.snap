@@ -24,18 +24,20 @@ window @0,0 1100x700
   text "Storage" @42,630.2 54.6x15.6
   text "58%" @225.4,630.8 21.6x14.4
   text "588 GB of 1 TB used" @19,667.8 228x13.2
-  button "Back" [disabled] @266,6 34x34
-  button "Forward" [disabled] @306,6 34x34
-  button "Up" @346,6 34x34
-  button [offscreen] @386,6 0x34
-  combo_box "Search" @394,6 320x34
-    search_field "Search" value="" @394,6 320x34
-  button @722,6 10x34
-  group "View" value="Icons" @744,6 84x34
-    radio_button "Icons" [checked] @747,9 39x28
-      image @759,15.5 15x15
-    radio_button "List" @786,9 39x28
-      image @798,15.5 15x15
+  button "Collapse sidebar" @266,6 34x34
+  button "Back" [disabled] @306,6 34x34
+  button "Forward" [disabled] @346,6 34x34
+  button "Up" @386,6 34x34
+  button [offscreen] @426,6 0x34
+  combo_box "Search" @434,6 240x34
+    search_field "Search" value="" @434,6 240x34
+  button @682,6 4x34
+  group "View" value="Icons" @698,6 84x34
+    radio_button "Icons" [checked] @701,9 39x28
+      image @713,15.5 15x15
+    radio_button "List" @740,9 39x28
+      image @752,15.5 15x15
+  button "Hide details" @788,6 34x34
   list "Files" [focused] @266,46 562x607
     scroll_view @266,46 562x607
       list @266,46 562x558

@@ -5,9 +5,12 @@ use crownconfig::ViewMode;
 use crownui::{
     kit::{
         ButtonOptions, ButtonShape, ButtonVariant, TextInputOptions, ToggleItem, icon_button,
-        icons, search, title_bar_spacer, toggle_group,
+        icons, search, title_bar_spacer, toggle_group, tooltip, window_controls,
     },
-    prelude::{Cx, Listeners, Runtime, Semantic, Spring, Styled, View, ViewSeq, bind, hstack},
+    prelude::{
+        Cx, Listeners, Runtime, Semantic, Signal, Spring, Styled, View, ViewSeq, bind, hstack,
+        show, vstack,
+    },
 };
 
 use crate::{
@@ -18,13 +21,19 @@ use crate::{
 
 /// The search field's height, which the history buttons share.
 const FIELD_HEIGHT: f32 = 34.0;
-const SEARCH_WIDTH: f32 = 320.0;
+const SEARCH_WIDTH: f32 = 240.0;
 const SEARCH_FOCUSED_WIDTH: f32 = 440.0;
 const SEARCH_MIN_WIDTH: f32 = 160.0;
 const VIEW_MODES: [ViewMode; 2] = [ViewMode::Grid, ViewMode::List];
 
 pub fn toolbar(cx: &mut Cx, store: Store) -> impl ViewSeq + use<> {
     let history = hstack((
+        sidebar_toggle(
+            store,
+            icons::PANEL_LEFT,
+            |store| store.sidebar_compact,
+            ("Expand sidebar", "Collapse sidebar"),
+        ),
         history_button(
             store,
             icons::ARROW_LEFT,
@@ -48,6 +57,19 @@ pub fn toolbar(cx: &mut Cx, store: Store) -> impl ViewSeq + use<> {
         title_bar_spacer(),
         jobs_indicator(cx, store),
         view_switch(cx, store),
+        sidebar_toggle(
+            store,
+            icons::PANEL_RIGHT,
+            |store| store.details_visible,
+            ("Hide details", "Show details"),
+        ),
+        // The inspector's title bar carries them while it is open.
+        show(
+            bind(move |runtime: &mut Runtime| !store.details_visible.get(runtime)),
+            window_controls,
+            || vstack(()),
+        )
+        .flex_row(),
     ))
     .items_center()
     .gap(6.0);
@@ -70,6 +92,33 @@ fn history_button(
             !leads_somewhere(store.navigation.get(runtime))
         }))
         .on_click(move |cx, _| navigate(cx, store))
+}
+
+/// A round button that flips one of the window's two sidebars. `state` picks the signal; the
+/// tooltip and the accessible name say what a click does now: `while_on` when the signal holds,
+/// `while_off` when it does not.
+fn sidebar_toggle(
+    store: Store,
+    glyph: &'static str,
+    state: fn(Store) -> Signal<bool>,
+    (while_on, while_off): (&'static str, &'static str),
+) -> impl View {
+    let label = move |runtime: &mut Runtime| {
+        if state(store).get(runtime) {
+            while_on
+        } else {
+            while_off
+        }
+        .to_owned()
+    };
+    tooltip(
+        bind(label),
+        icon_button(glyph, bind(label))
+            .variant(ButtonVariant::Ghost)
+            .shape(ButtonShape::Pill)
+            .size(FIELD_HEIGHT)
+            .on_click(move |cx, _| state(store).update(cx, |on| *on = !*on)),
+    )
 }
 
 /// The icons/list switch, kept in step with the store's view mode.
@@ -123,5 +172,6 @@ fn search_box(store: Store) -> impl View {
         }
     }))
     .min_w(SEARCH_MIN_WIDTH)
+    .shrink(1.0)
     .transition(Spring::snappy())
 }

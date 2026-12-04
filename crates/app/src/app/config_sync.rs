@@ -33,13 +33,20 @@ pub fn sync_config(cx: &mut Cx, store: Store, files: Files) {
     let known = cx.store(files.clone());
     cx.effect(move |runtime| {
         let view_mode = store.view_mode.get(runtime);
+        let details_visible = store.details_visible.get(runtime);
+        let sidebar_compact = store.sidebar_compact.get(runtime);
         let show_hidden = store.show_hidden.get(runtime);
         let pinned = store.pinned.get(runtime);
         let edited = known.update(runtime, |known| {
             let repinned = !same_pins(&known.pinned, &pinned);
-            let changed =
-                repinned || known.view_mode != view_mode || known.show_hidden != show_hidden;
+            let changed = repinned
+                || known.view_mode != view_mode
+                || known.show_hidden != show_hidden
+                || known.details_visible != details_visible
+                || known.sidebar_compact != sidebar_compact;
             known.view_mode = view_mode;
+            known.details_visible = details_visible;
+            known.sidebar_compact = sidebar_compact;
             known.show_hidden = show_hidden;
             if repinned {
                 known.pinned = pinned.iter().map(|dir| dir.to_path_buf()).collect();
@@ -72,7 +79,7 @@ fn follow(
     });
 }
 
-fn apply(cx: &mut Cx, store: Store, files: &Files) {
+pub(crate) fn apply(cx: &mut Cx, store: Store, files: &Files) {
     if store.confirm_permanent_delete.get(cx) != files.confirm_permanent_delete {
         store
             .confirm_permanent_delete
@@ -80,6 +87,14 @@ fn apply(cx: &mut Cx, store: Store, files: &Files) {
     }
     if store.view_mode.get(cx) != files.view_mode {
         store.view_mode.set(cx, files.view_mode);
+    }
+    for (signal, saved) in [
+        (store.details_visible, files.details_visible),
+        (store.sidebar_compact, files.sidebar_compact),
+    ] {
+        if signal.get(cx) != saved {
+            signal.set(cx, saved);
+        }
     }
     if store.tags.with(cx, |tags| *tags != files.tags) {
         store.tags.set(cx, files.tags.clone());

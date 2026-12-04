@@ -1,6 +1,5 @@
 ---
 source: crates/app/src/app/tests/browsing.rs
-assertion_line: 390
 expression: window.app.layout_snapshot()
 ---
 stack @0,0 1100x700 w-100% h-100%
@@ -8,13 +7,14 @@ stack > kit_toast_host @0,0 1100x700 w-100% h-100%
 stack > kit_toast_host > stack @0,0 1100x700 flex-row w-100% h-100% grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell @0,0 834x700 flex-row p-6 w-100% h-100% grow-1 bg-#2b2b30ff
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu @6,6 260x688 p-12 gap-6/6 w-260
-stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > stack @18,18 236x44 flex-row pt-0 pr-10 pb-0 pl-10 gap-10/10 h-44
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > stack @18,18 236x44 flex-row pt-0 pr-10 pb-0 pl-10 gap-10/10 h-44 overflow-clip
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > stack > keyed @28,29 22x22 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > stack > keyed > cover_image @28,29 22x22 w-22 h-22
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > stack > text[1] @60,31 184x18 grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] @18,68 236x384 gap-2/2
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack @18,68 236x26 pt-0 pr-10 pb-0 pl-10 h-26
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack > text @28,68 216x14.4 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack > stack[1] @18,73.5 236x1 absolute w-100% h-1 bg-#262628ff opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] @18,96 236x356 gap-4/4
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item @18,96 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack @18.5,96.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
@@ -25,6 +25,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack[2] > svg @28,105 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack[2] > svg[1] @28,105 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > text[3] @56,105.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack[4] @260,102.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack[4] > show @260,102.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item > stack[4] > show > stack @260,102.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] @18,136 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack @18.5,136.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[1] @18,136 236x36 absolute opacity-0
@@ -34,6 +37,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[2] > svg @28,145 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[2] > svg[1] @28,145 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > text[3] @56,145.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[4] @260,142.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[4] > show @260,142.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[1] > stack[4] > show > stack @260,142.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] @18,176 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack @18.5,176.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[1] @18,176 236x36 absolute opacity-0
@@ -43,6 +49,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[2] > svg @28,185 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[2] > svg[1] @28,185 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > text[3] @56,185.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[4] @260,182.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[4] > show @260,182.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[2] > stack[4] > show > stack @260,182.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] @18,216 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack @18.5,216.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[1] @18,216 236x36 absolute opacity-0
@@ -52,6 +61,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[2] > svg @28,225 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[2] > svg[1] @28,225 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > text[3] @56,225.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[4] @260,222.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[4] > show @260,222.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[3] > stack[4] > show > stack @260,222.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] @18,256 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack @18.5,256.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[1] @18,256 236x36 absolute opacity-0
@@ -61,6 +73,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[2] > svg @28,265 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[2] > svg[1] @28,265 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > text[3] @56,265.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[4] @260,262.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[4] > show @260,262.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[4] > stack[4] > show > stack @260,262.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] @18,296 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack @18.5,296.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[1] @18,296 236x36 absolute opacity-0
@@ -70,6 +85,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[2] > svg @28,305 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[2] > svg[1] @28,305 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > text[3] @56,305.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[4] @260,302.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[4] > show @260,302.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[5] > stack[4] > show > stack @260,302.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] @18,336 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack @18.5,336.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[1] @18,336 236x36 absolute opacity-0
@@ -79,6 +97,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[2] > svg @28,345 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[2] > svg[1] @28,345 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > text[3] @56,345.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[4] @260,342.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[4] > show @260,342.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[6] > stack[4] > show > stack @260,342.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] @18,376 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack @18.5,376.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[1] @18,376 236x36 absolute opacity-0
@@ -88,6 +109,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[2] > svg @28,385 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[2] > svg[1] @28,385 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > text[3] @56,385.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[4] @260,382.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[4] > show @260,382.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[7] > stack[4] > show > stack @260,382.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] @18,416 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack @18.5,416.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[1] @18,416 236x36 absolute opacity-0
@@ -97,12 +121,16 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_side
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[2] > svg @28,425 18x18 w-18 h-18
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[2] > svg[1] @28,425 18x18 absolute w-18 h-18 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > text[3] @56,425.6 188x16.8 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[4] @260,422.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[4] > show @260,422.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section[1] > stack[1] > kit_sidebar_item[8] > stack[4] > show > stack @260,422.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[2] @18,458 236x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[2] > stack @18,458 236x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] @18,464 236x104 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section @18,464 236x104 gap-2/2
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack @18,464 236x26 pt-0 pr-10 pb-0 pl-10 h-26
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack > text @28,464 216x14.4 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack > stack[1] @18,469.5 236x1 absolute w-100% h-1 bg-#262628ff opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] @18,492 236x76 gap-4/4
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack @18,492 236x76 gap-4/4
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each @18,492 236x36 gap-4/4
@@ -123,6 +151,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[4] > kit_button > stack[3] @222.5,502.5 15x15 flex-row
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[4] > kit_button > stack[3] > svg @222.5,502.5 15x15 w-15 h-15
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[4] > kit_button > stack[3] > text[1] @222.5,495.6 64.8x28.8 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[5] @260,498.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[5] > show @260,498.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each > kit_sidebar_item[#4357236573895576485] > stack[5] > show > stack @260,498.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] @18,532 236x36 gap-4/4
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] @18,532 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack @18.5,532.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
@@ -135,6 +166,9 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > text[3] @56,541.6 175x16.8 grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack[4] @237,546.5 7x7 flex-row gap-6/6
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack[4] > stack @237,546.5 7x7 flex-row w-7 h-7 bg-#4ade80ff rounded-3.5
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack[5] @260,538.8 0x0 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack[5] > show @260,538.8 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[3] > kit_sidebar_section > stack[1] > stack > for_each[1] > kit_sidebar_item[#1651326724505920212] > stack[5] > show > stack @260,538.8 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > spacer[4] @18,574 236x37.2 grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[5] @6,617.2 254x76.8 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[5] > kit_card @6,617.2 254x76.8 p-1 w-100% bg-#171718ff rounded-10
@@ -148,64 +182,88 @@ stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[5] 
 stack > kit_toast_host > stack > kit_sidebar_shell > kit_sidebar_menu > show[5] > kit_card > stack > text[2] @19,667.8 228x13.2 
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] @266,6 562x688 gap-6/6 grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack @266,6 562x34 flex-row gap-8/8
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack @266,6 120x34 flex-row gap-6/6 grow-1
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button @266,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > canvas @266,6 34x34 absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > stack[1] @266,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > stack[2] @266,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > stack[3] @275.5,15.5 15x15 flex-row
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > stack[3] > svg @275.5,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button > stack[3] > text[1] @275.5,15.8 28.8x14.4 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack @266,6 160x34 flex-row gap-6/6 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip @266,6 34x34 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button @266,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > canvas @266,6 34x34 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > stack[1] @266,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > stack[2] @266,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > stack[3] @275.5,15.5 15x15 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > stack[3] > svg @275.5,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > kit_button > stack[3] > text[1] @275.5,8.6 57.6x28.8 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > stack[1] @266,46 0x0 flex-row absolute w-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > stack[1] > show @266,46 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_tooltip > stack[1] > show > stack @266,46 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] @306,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > canvas @306,6 34x34 absolute
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[1] @306,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[2] @306,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[3] @315.5,15.5 15x15 flex-row
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[3] > svg @315.5,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[3] > text[1] @315.5,15.8 50.4x14.4 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[1] > stack[3] > text[1] @315.5,15.8 28.8x14.4 absolute opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] @346,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > canvas @346,6 34x34 absolute
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[1] @346,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[2] @346,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[3] @355.5,15.5 15x15 flex-row
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[3] > svg @355.5,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[3] > text[1] @355.5,15.8 14.4x14.4 absolute opacity-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_title_bar_spacer[3] @386,6 0x34 grow-1
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] @394,6 320x34 w-320
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search @394,6 320x34 
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input @394,6 320x34 flex-row h-34 overflow-clip rounded-17
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > canvas @394,6 320x34 absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > canvas[1] @394,6 320x34 absolute opacity-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] @430,6 254x34 flex-row absolute overflow-clip
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack @430,6 254x34 flex-row absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack > text @430,14.6 50.4x16.8 
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] @430,14.6 0x16.8 flex-row
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text @430,14.6 0x16.8 
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[1] @430,14.6 0x16.8 w-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[1] > stack @430,14.6 1.5x16.8 absolute w-1.5 bg-#6d48e8ff
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text[2] @430,14.6 0x16.8 bg-#6d48e82e
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[3] @430,14.6 0x16.8 w-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[3] > stack @430,14.6 1.5x16.8 absolute w-1.5 bg-#6d48e8ff
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text[4] @430,14.6 0x16.8 
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > svg[3] @404,14.5 17x17 absolute w-17 h-17
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > svg[4] @689,15.5 15x15 absolute w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > show[1] @394,46 320x0 absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > show[1] > stack @394,46 320x0 
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] @722,6 106x34 flex-row gap-6/6 grow-1
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_title_bar_spacer @722,6 10x34 grow-1
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[1] @738,23 0x0 flex-row
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[1] > stack @738,23 0x0 flex-row
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] @744,6 84x34 grid-cols-2 p-3 h-34 bg-#1c1c1cff rounded-17
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack @747,9 78x28 absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack > stack @747,9 39x28 w-50% h-28 bg-#3a3a3dff rounded-14
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] @747,9 39x28 flex-row pt-0 pr-12 pb-0 pl-12 h-28 bg-#00000000 rounded-14
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > svg @759,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > stack[1] @747,9 39x28 flex-row absolute
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > stack[1] > svg @759,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] @786,9 39x28 flex-row pt-0 pr-12 pb-0 pl-12 h-28 bg-#00000000 rounded-14
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > svg @798,15.5 15x15 w-15 h-15
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > stack[1] @786,9 39x28 flex-row absolute opacity-0
-stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > stack[1] > svg @798,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[2] > stack[3] > text[1] @355.5,15.8 50.4x14.4 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] @386,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > canvas @386,6 34x34 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > stack[1] @386,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > stack[2] @386,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > stack[3] @395.5,15.5 15x15 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > stack[3] > svg @395.5,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_button[3] > stack[3] > text[1] @395.5,15.8 14.4x14.4 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack > kit_title_bar_spacer[4] @426,6 0x34 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] @434,6 240x34 w-240
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search @434,6 240x34 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input @434,6 240x34 flex-row h-34 overflow-clip rounded-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > canvas @434,6 240x34 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > canvas[1] @434,6 240x34 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] @470,6 174x34 flex-row absolute overflow-clip
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack @470,6 174x34 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack > text @470,14.6 50.4x16.8 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] @470,14.6 0x16.8 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text @470,14.6 0x16.8 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[1] @470,14.6 0x16.8 w-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[1] > stack @470,14.6 1.5x16.8 absolute w-1.5 bg-#6d48e8ff
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text[2] @470,14.6 0x16.8 bg-#6d48e82e
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[3] @470,14.6 0x16.8 w-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > stack[3] > stack @470,14.6 1.5x16.8 absolute w-1.5 bg-#6d48e8ff
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > stack[2] > stack[1] > text[4] @470,14.6 0x16.8 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > svg[3] @444,14.5 17x17 absolute w-17 h-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > kit_text_input > svg[4] @649,15.5 15x15 absolute w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > show[1] @434,46 240x0 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > focus_slot[1] > kit_search > show[1] > stack @434,46 240x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] @682,6 146x34 flex-row gap-6/6 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_title_bar_spacer @682,6 4x34 grow-1
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[1] @692,23 0x0 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[1] > stack @692,23 0x0 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] @698,6 84x34 grid-cols-2 p-3 h-34 bg-#1c1c1cff rounded-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack @701,9 78x28 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack > stack @701,9 39x28 w-50% h-28 bg-#3a3a3dff rounded-14
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] @701,9 39x28 flex-row pt-0 pr-12 pb-0 pl-12 h-28 bg-#00000000 rounded-14
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > svg @713,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > stack[1] @701,9 39x28 flex-row absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[1] > stack[1] > svg @713,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] @740,9 39x28 flex-row pt-0 pr-12 pb-0 pl-12 h-28 bg-#00000000 rounded-14
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > svg @752,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > stack[1] @740,9 39x28 flex-row absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_toggle_group[2] > stack[2] > stack[1] > svg @752,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] @788,6 34x34 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button @788,6 34x34 flex-row pt-0 pr-6.5 pb-0 pl-6.5 w-34 h-34 rounded-17
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > canvas @788,6 34x34 absolute
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > stack[1] @788,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > stack[2] @788,6 34x34 absolute bg-#ffffff10 rounded-17 opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > stack[3] @797.5,15.5 15x15 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > stack[3] > svg @797.5,15.5 15x15 w-15 h-15
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > kit_button > stack[3] > text[1] @797.5,8.6 50.4x28.8 absolute opacity-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > stack[1] @788,46 0x0 flex-row absolute w-0
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > stack[1] > show @788,46 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > kit_tooltip[3] > stack[1] > show > stack @788,46 0x0 
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[4] @828,23 0x0 flex-row
+stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > stack > stack[2] > show[4] > stack @828,23 0x0 
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] @266,46 562x648 grow-1 bg-#0f0f10cc rounded-16
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] > stack @266,46 562x648 grow-1
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] > stack > stack @266,46 562x607 grow-1
@@ -389,60 +447,62 @@ stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] > stack > stack[2] > show > kit_path_bar > keyed > kit_path_row > stack[3] > stack[1] @427.6,661.6 62.4x24.8 flex-row pt-4 pr-6 pb-4 pl-6 gap-6/6 bg-#00000000 rounded-8
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] > stack > stack[2] > show > kit_path_bar > keyed > kit_path_row > stack[3] > stack[1] > text @433.6,665.6 50.4x16.8 
 stack > kit_toast_host > stack > kit_sidebar_shell > stack[1] > kit_sidebar_card[1] > stack > stack[2] > text[1] @662,666.2 156x15.6 
-stack > kit_toast_host > stack > stack[1] @834,0 266x700 pt-6 pr-6 pb-6 pl-0 w-266 bg-#2b2b30ff
-stack > kit_toast_host > stack > stack[1] > stack @834,6 260x28 flex-row
-stack > kit_toast_host > stack > stack[1] > stack > kit_title_bar_spacer @834,6 176x28 grow-1
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] @1010,6 84x28 flex-row
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control @1010,6 28x28 w-28 h-28
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control > stack @1016,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control > stack > svg @1019.53,15.53 8.93x8.93 w-8.93 h-8.93
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[1] @1038,6 28x28 w-28 h-28
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[1] > stack @1044,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[1] > stack > svg @1046.26,14.26 11.49x11.49 w-11.49 h-11.49
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[2] @1066,6 28x28 w-28 h-28
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[2] > stack @1072,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
-stack > kit_toast_host > stack > stack[1] > stack > stack[1] > kit_window_control[2] > stack > svg @1073.3,13.3 13.4x13.4 w-13.4 h-13.4
-stack > kit_toast_host > stack > stack[1] > stack[1] @834,34 260x660 grow-1
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed @834,34 260x660 w-100% h-100% overflow-clip
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack @834,34 260x660 p-12 gap-12/12 w-100% h-100%
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack @846,46 236x112 h-112 overflow-clip bg-#121212ff rounded-10
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack > stack @930.65,58.5 66.7x87 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack > stack > canvas @930.65,58.5 66.7x87 w-66.7 h-87
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack > stack > stack[1] @930.65,123.75 66.7x13.05 flex-row absolute
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack > stack > stack[1] > text @945.15,123.75 37.7x13.05 pt-0 pr-5.8 pb-0 pl-5.8 bg-#d97706ff rounded-4.35
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[1] @846,170 236x34.2 gap-3/3
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[1] > text @846,170 236x16.8 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[1] > text[1] @846,189.8 236x14.4 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] @846,216.2 236x114.8 gap-12/12
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack @846,216.2 236x1 h-1 bg-#232326ff
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] @846,229.2 236x101.8 gap-8/8
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack @846,229.2 236x28.6 gap-1/1
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack > text @846,229.2 236x13.2 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack > text[1] @846,243.4 236x14.4 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] @846,265.8 236x28.6 gap-1/1
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] > text @846,265.8 236x13.2 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] > text[1] @846,280 236x14.4 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] @846,302.4 236x28.6 gap-1/1
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] > text @846,302.4 236x13.2 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] > text[1] @846,316.6 236x14.4 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > stack[3] @846,343 236x0 flex-row gap-6/6
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > spacer[4] @846,355 236x253 grow-1
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] @846,620 236x62 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack @846,620 236x62 flex-row gap-6/6
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button @846,620 56.8x28 flex-row pt-0 pr-14 pb-0 pl-14 h-28 rounded-14
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button > canvas @846,620 56.8x28 absolute
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[1] @846,620 56.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[2] @846,620 56.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[3] @860,626.8 28.8x14.4 flex-row
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[3] > text @860,626.8 28.8x14.4 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] @846,654 183.8x28 
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button @846,654 183.8x28 flex-row pt-0 pr-14 pb-0 pl-14 h-28 rounded-14
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > canvas @846,654 183.8x28 absolute
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[1] @846,654 183.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[2] @846,654 183.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] @860,660.8 155.8x14.4 flex-row
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] > svg @860,661.5 13x13 w-13 h-13
-stack > kit_toast_host > stack > stack[1] > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] > text[1] @879,660.8 136.8x14.4 
+stack > kit_toast_host > stack > stack[1] @834,0 266x700 w-266 h-100% overflow-clip bg-#2b2b30ff
+stack > kit_toast_host > stack > stack[1] > stack @834,0 266x700 pt-6 pr-6 pb-6 pl-0 w-266 grow-1
+stack > kit_toast_host > stack > stack[1] > stack > stack @834,6 260x28 flex-row
+stack > kit_toast_host > stack > stack[1] > stack > stack > kit_title_bar_spacer @834,6 176x28 grow-1
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] @1010,6 84x28 flex-row
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack @1010,6 84x28 flex-row
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control @1010,6 28x28 w-28 h-28
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control > stack @1016,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control > stack > svg @1019.53,15.53 8.93x8.93 w-8.93 h-8.93
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[1] @1038,6 28x28 w-28 h-28
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[1] > stack @1044,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[1] > stack > svg @1046.26,14.26 11.49x11.49 w-11.49 h-11.49
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[2] @1066,6 28x28 w-28 h-28
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[2] > stack @1072,12 16x16 w-16 h-16 bg-#ffffff29 rounded-8
+stack > kit_toast_host > stack > stack[1] > stack > stack > show[1] > stack > kit_window_control[2] > stack > svg @1073.3,13.3 13.4x13.4 w-13.4 h-13.4
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] @834,34 260x660 grow-1
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed @834,34 260x660 w-100% h-100% overflow-clip
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack @834,34 260x660 p-12 gap-12/12 w-100% h-100%
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack @846,46 236x112 h-112 overflow-clip bg-#121212ff rounded-10
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack > stack @930.65,58.5 66.7x87 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack > stack > canvas @930.65,58.5 66.7x87 w-66.7 h-87
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack > stack > stack[1] @930.65,123.75 66.7x13.05 flex-row absolute
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack > stack > stack[1] > text @945.15,123.75 37.7x13.05 pt-0 pr-5.8 pb-0 pl-5.8 bg-#d97706ff rounded-4.35
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[1] @846,170 236x34.2 gap-3/3
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[1] > text @846,170 236x16.8 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[1] > text[1] @846,189.8 236x14.4 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] @846,216.2 236x114.8 gap-12/12
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack @846,216.2 236x1 h-1 bg-#232326ff
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] @846,229.2 236x101.8 gap-8/8
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack @846,229.2 236x28.6 gap-1/1
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack > text @846,229.2 236x13.2 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack > text[1] @846,243.4 236x14.4 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] @846,265.8 236x28.6 gap-1/1
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] > text @846,265.8 236x13.2 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[1] > text[1] @846,280 236x14.4 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] @846,302.4 236x28.6 gap-1/1
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] > text @846,302.4 236x13.2 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[2] > stack[1] > stack[2] > text[1] @846,316.6 236x14.4 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > stack[3] @846,343 236x0 flex-row gap-6/6
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > spacer[4] @846,355 236x253 grow-1
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] @846,620 236x62 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack @846,620 236x62 flex-row gap-6/6
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button @846,620 56.8x28 flex-row pt-0 pr-14 pb-0 pl-14 h-28 rounded-14
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button > canvas @846,620 56.8x28 absolute
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[1] @846,620 56.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[2] @846,620 56.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[3] @860,626.8 28.8x14.4 flex-row
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > kit_button > stack[3] > text @860,626.8 28.8x14.4 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] @846,654 183.8x28 
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button @846,654 183.8x28 flex-row pt-0 pr-14 pb-0 pl-14 h-28 rounded-14
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > canvas @846,654 183.8x28 absolute
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[1] @846,654 183.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[2] @846,654 183.8x28 absolute bg-#ffffff10 rounded-14 opacity-0
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] @860,660.8 155.8x14.4 flex-row
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] > svg @860,661.5 13x13 w-13 h-13
+stack > kit_toast_host > stack > stack[1] > stack > stack[1] > keyed > stack > show[5] > stack > show[1] > kit_button > stack[3] > text[1] @879,660.8 136.8x14.4 
 stack > kit_toast_host > stack[1] @0,0 1100x700 absolute pt-0 pr-0 pb-24 pl-0
 stack > kit_toast_host > stack[1] > for_each @550,676 0x0 gap-8/8
 stack > kit_context_menu_at[1] @0,0 0x0 absolute

@@ -1,9 +1,9 @@
 use crownui::{
     kit::{
-        FRAME_GLASS, INTER_FAMILY, frame_glass_color, sidebar_with_header, title_bar_spacer,
-        toast_host, use_theme, window_controls,
+        FRAME_GLASS, INTER_FAMILY, SidebarOptions, frame_glass_color, sidebar_with_header,
+        title_bar_spacer, toast_host, use_theme, window_controls,
     },
-    prelude::{Cx, Listeners, Styled, View, hstack, vstack, zstack},
+    prelude::{Cx, Listeners, Runtime, Spring, Styled, View, bind, hstack, show, vstack, zstack},
 };
 
 use crate::{
@@ -61,15 +61,51 @@ pub fn shell(cx: &mut Cx, store: Store) -> impl View + use<> {
     ))
     .flex_1()
     .min_h(0.0);
-    let title_bar = hstack((title_bar_spacer(), window_controls())).shrink(0.0);
-    let inspector = vstack((title_bar, vstack(details(store)).flex_1().min_h(0.0)))
+    // The window controls sit in the inspector's title bar while it is open and in the toolbar
+    // while it is closed, so they are always on screen.
+    let title_bar = hstack((
+        title_bar_spacer(),
+        show(
+            bind(move |runtime: &mut Runtime| store.details_visible.get(runtime)),
+            window_controls,
+            || vstack(()),
+        )
+        .flex_row(),
+    ))
+    .shrink(0.0);
+    // The column keeps its natural width while the frame around it springs to 0 and clips it,
+    // so the Details do not reflow during the animation.
+    let column = vstack((title_bar, vstack(details(store)).flex_1().min_h(0.0)))
         .w(SIDEBAR_WIDTH + LAYOUT_PADDING)
         .shrink(0.0)
+        .flex_1()
         .py(LAYOUT_PADDING)
-        .pr(LAYOUT_PADDING)
+        .pr(LAYOUT_PADDING);
+    let inspector = vstack(column)
+        .w(bind(move |runtime: &mut Runtime| {
+            if store.details_visible.get(runtime) {
+                SIDEBAR_WIDTH + LAYOUT_PADDING
+            } else {
+                0.0
+            }
+        }))
+        .opacity(bind(move |runtime: &mut Runtime| {
+            if store.details_visible.get(runtime) {
+                1.0
+            } else {
+                0.0
+            }
+        }))
+        .shrink(0.0)
+        .h_full()
+        .overflow_hidden()
         .material(FRAME_GLASS)
-        .bg(frame_glass_color(cx));
+        .bg(frame_glass_color(cx))
+        .transition(Spring::smooth());
     let layout = sidebar_with_header(sidebar(cx, store), toolbar(cx, store), content)
+        .compact(bind(move |runtime: &mut Runtime| {
+            store.sidebar_compact.get(runtime)
+        }))
         .flex_1()
         .min_w(0.0);
     let window = hstack((layout, inspector)).w_full().h_full();
