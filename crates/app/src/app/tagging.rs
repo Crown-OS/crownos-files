@@ -9,8 +9,10 @@ use std::{
     sync::Arc,
 };
 
+use std::io;
+
 use compact_str::CompactString;
-use crownos_files_devices::tags::{SearchQuery, Tags, add_tag, read_tags_in, remove_tag};
+use crownos_files_devices::tags::{SearchQuery, TagError, Tags, add_tag, read_tags_in, remove_tag};
 use crownui::prelude::{Cx, Runtime, Signal, Store as Cell};
 
 use crate::{
@@ -24,6 +26,17 @@ use crate::{
 pub enum TagChange {
     Add,
     Remove,
+}
+
+/// A tag write that failed for at least one entry. When every failure was
+/// permission denied, the window offers to run it again through the helper.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TagFailure {
+    pub paths: Vec<PathBuf>,
+    pub tag: CompactString,
+    pub change: TagChange,
+    pub message: String,
+    pub permission_denied: bool,
 }
 
 /// The tags read in one folder. A new `generation` drops answers to older
@@ -151,8 +164,8 @@ pub fn change_tags(
     entries: Vec<(CompactString, PathBuf)>,
     tag: &str,
     change: TagChange,
-) -> (Vec<(CompactString, Tags)>, Option<String>) {
-    let mut failure = None;
+) -> (Vec<(CompactString, Tags)>, Option<TagFailure>) {
+    let mut failures: Vec<(PathBuf, TagError)> = Vec::new();
     let changed = entries
         .into_iter()
         .filter_map(|(name, path)| {
@@ -161,11 +174,30 @@ pub fn change_tags(
                 TagChange::Remove => remove_tag(&path, tag),
             };
             result
-                .map_err(|error| failure.get_or_insert(error.to_string()).clone())
+                .map_err(|error| failures.push((path.clone(), error)))
                 .ok()
                 .map(|tags| (name, tags))
         })
         .collect();
+    let failure = if failures.is_empty() {
+        None
+    } else {
+        let message = failures
+            .first()
+            .map(|(_, error)| error.to_string())
+            .unwrap_or_default();
+        let permission_denied = failures.iter().all(|(_, error)| {
+            matches!(error, TagError::Io { source, .. }
+                if source.kind() == io::ErrorKind::PermissionDenied)
+        });
+        Some(TagFailure {
+            paths: failures.into_iter().map(|(path, _)| path).collect(),
+            tag: tag.into(),
+            change,
+            message,
+            permission_denied,
+        })
+    };
     (changed, failure)
 }
 

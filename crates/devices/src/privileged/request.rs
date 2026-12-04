@@ -45,6 +45,32 @@ pub enum PrivilegedRequest {
         paths: Vec<PathBuf>,
         mode: u32,
     },
+    Restore {
+        items: Vec<RestoredItem>,
+    },
+    /// Adds or removes `tag` on each of `paths`, writing their extended
+    /// attributes as root.
+    Tag {
+        #[serde(with = "path_bytes::list")]
+        paths: Vec<PathBuf>,
+        tag: String,
+        add: bool,
+    },
+}
+
+/// One entry of a [`PrivilegedRequest::Restore`]: what to move back, and
+/// the `.trashinfo` file to remove once it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RestoredItem {
+    /// The entry in the trash can's `files/`.
+    #[serde(with = "path_bytes")]
+    pub trashed: PathBuf,
+    /// Its `.trashinfo` file in `info/`.
+    #[serde(with = "path_bytes")]
+    pub info: PathBuf,
+    /// Where it came from, and goes back to.
+    #[serde(with = "path_bytes")]
+    pub original: PathBuf,
 }
 
 impl PrivilegedRequest {
@@ -54,7 +80,9 @@ impl PrivilegedRequest {
             Self::Copy { .. } => Some(JobKind::Copy),
             Self::Move { .. } => Some(JobKind::Move),
             Self::Delete { .. } => Some(JobKind::Delete),
+            Self::Restore { .. } => Some(JobKind::Restore),
             Self::CreateFolder { .. } | Self::Rename { .. } | Self::Chmod { .. } => None,
+            Self::Tag { .. } => None,
         }
     }
 
@@ -62,9 +90,12 @@ impl PrivilegedRequest {
     pub fn primary_path(&self) -> Option<&PathBuf> {
         match self {
             Self::Copy { destination, .. } | Self::Move { destination, .. } => Some(destination),
-            Self::Delete { paths } | Self::Chmod { paths, .. } => paths.first(),
+            Self::Delete { paths } | Self::Chmod { paths, .. } | Self::Tag { paths, .. } => {
+                paths.first()
+            }
             Self::CreateFolder { parent, .. } => Some(parent),
             Self::Rename { path, .. } => Some(path),
+            Self::Restore { items } => items.first().map(|item| &item.original),
         }
     }
 }

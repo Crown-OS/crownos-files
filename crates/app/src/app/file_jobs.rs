@@ -57,6 +57,9 @@ struct Record {
     job: Option<Job>,
     purpose: Purpose,
     kind: JobKind,
+    /// What an instant elevated request says when it is done; such a request has no
+    /// progress to show.
+    instant: Option<&'static str>,
     items: usize,
     total_bytes: u64,
     total_items: u64,
@@ -191,16 +194,28 @@ pub fn submit(runtime: &mut Runtime, store: Store, job: Job, purpose: Purpose) {
         .send(runtime, JobCommand::Submit { job, priority });
 }
 
-/// Runs `request` through the privileged helper, as a job of `kind`.
+/// What the toast says once an instant request has run as root.
+fn instant_message(request: &PrivilegedRequest) -> &'static str {
+    match request {
+        PrivilegedRequest::Rename { .. } => "Renamed",
+        PrivilegedRequest::CreateFolder { .. } => "Created the folder",
+        PrivilegedRequest::Chmod { .. } => "Changed the permissions",
+        _ => "Done",
+    }
+}
+
+/// Runs `request` through the privileged helper: as a job of `kind` for copies, moves and
+/// deletes, and as a quick one-off for the instant requests, which have no kind.
 pub fn submit_elevated(
     runtime: &mut Runtime,
     store: Store,
     request: PrivilegedRequest,
-    kind: JobKind,
+    kind: Option<JobKind>,
     items: usize,
 ) {
     let record = Record {
-        kind,
+        kind: kind.unwrap_or(JobKind::Copy),
+        instant: kind.is_none().then(|| instant_message(&request)),
         items,
         ..Record::new(Purpose::Elevated)
     };
@@ -217,6 +232,7 @@ impl Record {
             job: None,
             purpose,
             kind: JobKind::Copy,
+            instant: None,
             items: 0,
             total_bytes: 0,
             total_items: 0,
@@ -309,9 +325,10 @@ fn apply_event(cx: &mut Cx, store: Store, event: JobEvent) {
                 store.jobs.undo.update(cx, |stack| stack.push(undo));
             }
             if outcome == Outcome::Completed && !record.failed {
-                store
-                    .toasts
-                    .show(cx, done_message(record.kind, record.items));
+                let message = record
+                    .instant
+                    .map_or_else(|| done_message(record.kind, record.items), str::to_owned);
+                store.toasts.show(cx, message);
                 if record.purpose == Purpose::PasteCut {
                     cx.set_clipboard(Vec::new());
                 }
@@ -325,6 +342,7 @@ fn publish_rows(runtime: &mut Runtime, store: Store) {
     let rows: Vec<JobRow> = store.jobs.records.with(runtime, |records| {
         let mut rows: Vec<JobRow> = records
             .iter()
+            .filter(|(_, record)| record.instant.is_none())
             .map(|(&id, record)| JobRow {
                 id,
                 label: running_label(record.kind, record.items),

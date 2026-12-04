@@ -19,9 +19,10 @@ use crate::{
     },
     privileged::{
         frame::{HelperFailure, HelperFrame, HelperOutcome, HelperReport, write_frame},
-        request::PrivilegedRequest,
+        request::{PrivilegedRequest, RestoredItem},
         validate::{ValidRequest, validate},
     },
+    tags::{TagError, add_tag, remove_tag},
 };
 
 pub const HELPER_PATH: &str = "/usr/lib/crownos-files/crownos-files-helper";
@@ -128,9 +129,57 @@ fn perform(
                 path.with_file_name(new_name),
             )?]
         }
+        PrivilegedRequest::Restore { items } => {
+            let mut restored = Vec::new();
+            for item in items {
+                let RestoredItem {
+                    trashed,
+                    info,
+                    original,
+                } = item;
+                let parent = original.parent().expect("a validated original");
+                fs::create_dir_all(parent).at(parent)?;
+                let directory = trashed.is_dir();
+                let name = original.file_name().expect("a validated original");
+                let restored_to = unique_name(
+                    parent,
+                    name,
+                    if directory { Claim::Dir } else { Claim::File },
+                )
+                .at(parent)?;
+                fs::rename(&trashed, &restored_to).at(&trashed)?;
+                let _ = fs::remove_file(&info);
+                restored.push(restored_to);
+            }
+            restored
+        }
         PrivilegedRequest::Chmod { paths, mode } => {
             for path in &paths {
                 fs::set_permissions(path, Permissions::from_mode(mode)).at(path)?;
+            }
+            paths
+        }
+        PrivilegedRequest::Tag { paths, tag, add } => {
+            for path in &paths {
+                let result = match add {
+                    true => add_tag(path, &tag),
+                    false => remove_tag(path, &tag),
+                };
+                result.map_err(|error| {
+                    let message = error.to_string();
+                    match error {
+                        TagError::Io { path, source } => HelperFailure {
+                            path,
+                            errno: source.raw_os_error(),
+                            message,
+                        },
+                        TagError::Unsupported(path) => HelperFailure {
+                            path,
+                            errno: None,
+                            message,
+                        },
+                    }
+                })?;
             }
             paths
         }
@@ -246,7 +295,7 @@ mod tests {
     use rustix::process::{getgid, getuid};
 
     use super::*;
-    use crate::privileged::frame::read_frame;
+    use crate::{privileged::frame::read_frame, tags::read_tags};
 
     fn run(request: PrivilegedRequest) -> (bool, Vec<HelperFrame>) {
         let mut output = Vec::new();
@@ -267,6 +316,79 @@ mod tests {
             Some(HelperFrame::Finished(Ok(HelperOutcome::Completed { paths }))) => paths,
             other => panic!("not completed: {other:?}"),
         }
+    }
+
+    #[test]
+    fn restores_a_trashed_entry_and_removes_its_info_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("trash/files")).unwrap();
+        std::fs::create_dir_all(root.join("trash/info")).unwrap();
+        std::fs::create_dir(root.join("home")).unwrap();
+        std::fs::write(root.join("trash/files/note.txt"), b"hello").unwrap();
+        std::fs::write(
+            root.join("trash/info/note.txt.trashinfo"),
+            b"[Trash Info]\n",
+        )
+        .unwrap();
+
+        let (completed, frames) = run(PrivilegedRequest::Restore {
+            items: vec![RestoredItem {
+                trashed: root.join("trash/files/note.txt"),
+                info: root.join("trash/info/note.txt.trashinfo"),
+                original: root.join("home/note.txt"),
+            }],
+        });
+        assert!(completed);
+        assert_eq!(completed_paths(&frames), [root.join("home/note.txt")]);
+        assert_eq!(std::fs::read(root.join("home/note.txt")).unwrap(), b"hello");
+        assert!(!root.join("trash/files/note.txt").exists());
+        assert!(!root.join("trash/info/note.txt.trashinfo").exists());
+
+        // Restoring again with the name back in place keeps both.
+        std::fs::write(root.join("trash/files/note.txt"), b"older").unwrap();
+        std::fs::write(
+            root.join("trash/info/note.txt.trashinfo"),
+            b"[Trash Info]\n",
+        )
+        .unwrap();
+        let (_, frames) = run(PrivilegedRequest::Restore {
+            items: vec![RestoredItem {
+                trashed: root.join("trash/files/note.txt"),
+                info: root.join("trash/info/note.txt.trashinfo"),
+                original: root.join("home/note.txt"),
+            }],
+        });
+        assert_eq!(completed_paths(&frames), [root.join("home/note (2).txt")]);
+        assert_eq!(
+            std::fs::read(root.join("home/note (2).txt")).unwrap(),
+            b"older"
+        );
+    }
+
+    #[test]
+    fn tags_and_untags_an_entry() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::write(root.join("note.txt"), b"x").unwrap();
+        let file = root.join("note.txt");
+
+        let (completed, frames) = run(PrivilegedRequest::Tag {
+            paths: vec![file.clone()],
+            tag: "Final".into(),
+            add: true,
+        });
+        assert!(completed);
+        assert_eq!(completed_paths(&frames), [file.clone()]);
+        assert_eq!(read_tags(&file).unwrap(), vec![compact_str::CompactString::from("Final")]);
+
+        let (completed, _) = run(PrivilegedRequest::Tag {
+            paths: vec![file.clone()],
+            tag: "Final".into(),
+            add: false,
+        });
+        assert!(completed);
+        assert!(read_tags(&file).unwrap().is_empty());
     }
 
     #[test]
