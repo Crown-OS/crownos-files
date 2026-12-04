@@ -1,13 +1,28 @@
 //! Keeping the current [`Folder`] in step with the engine and the view
 //! options, and telling the views when to redraw.
 
+use std::fs;
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
+use std::path::Path;
+use std::sync::Arc;
+
 use compact_str::CompactString;
-use crownos_files_devices::tags::SearchQuery;
+use crownos_files_devices::{privileged::ListedEntry, tags::SearchQuery};
 use crownui::prelude::Runtime;
+use rustix::io::Errno;
 
 use crate::{
-    app::{editing::start_rename, tagging::tagged_names},
-    model::{files_op::FilesOp, filter::Filter, view_options::ViewOptions},
+    app::{editing::start_rename, privilege::offer_elevated_listing, tagging::tagged_names},
+    model::{
+        dir_stamp::DirStamp,
+        entry::{Entry, EntryExtra},
+        files_op::FilesOp,
+        filter::Filter,
+        stat::{Stat, StatFlags},
+        timestamp::Timestamp,
+        view_options::ViewOptions,
+    },
     state::Store,
 };
 
@@ -24,6 +39,13 @@ pub fn apply_ops(runtime: &mut Runtime, store: Store, ops: Vec<FilesOp>) {
     let mut changed = false;
     let mut relisted = false;
     for op in FilesOp::merge(ops) {
+        let denied = matches!(
+            &op,
+            FilesOp::Fail {
+                error: Errno::ACCESS | Errno::PERM,
+                ..
+            }
+        );
         if *op.dir() == current {
             let sized = matches!(op, FilesOp::Size { .. });
             let applied = store.folder.update(runtime, |folder| {
@@ -33,6 +55,9 @@ pub fn apply_ops(runtime: &mut Runtime, store: Store, ops: Vec<FilesOp>) {
             });
             changed |= applied;
             relisted |= applied && !sized;
+            if denied && applied {
+                offer_elevated_listing(runtime, store, &current);
+            }
         } else {
             store.history.update(runtime, |history| {
                 if let Some(folder) = history.get_mut(op.dir()) {
@@ -116,5 +141,84 @@ pub fn resolve_after_change(runtime: &mut Runtime, store: Store) {
     store.scroll.ensure_visible(runtime, position);
     if matches!(pending, AfterChange::Rename(_)) {
         start_rename(runtime, store, position);
+    }
+}
+
+/// Adopts the listing the privileged helper read in `dir`, read-only: the
+/// user may look, through the helper, but not change the folder.
+pub fn adopt_elevated_listing(
+    runtime: &mut Runtime,
+    store: Store,
+    dir: Arc<Path>,
+    entries: Vec<ListedEntry>,
+) {
+    let adopted = store.folder.update(runtime, |folder| {
+        if *folder.dir() == dir {
+            folder.adopt_elevated(
+                entries.into_iter().map(listed_entry).collect(),
+                stamp_of(&dir),
+            );
+            true
+        } else {
+            false
+        }
+    });
+    if adopted {
+        publish(runtime, store);
+        resolve_after_change(runtime, store);
+    }
+}
+
+/// The [`Entry`] a privileged [`ListedEntry`] stands for, with read-only
+/// permissions: the helper owns any change from here.
+fn listed_entry(entry: ListedEntry) -> Entry {
+    let ListedEntry {
+        name,
+        is_dir,
+        is_symlink,
+        size,
+        modified,
+    } = entry;
+    let mut flags = StatFlags::empty();
+    flags.set(StatFlags::SYMLINK, is_symlink);
+    flags.set(StatFlags::HIDDEN, name.as_bytes().first() == Some(&b'.'));
+    let stat = Stat {
+        len: if is_dir { 0 } else { size },
+        modified: modified
+            .map(|seconds| Timestamp::from_parts(seconds, 0))
+            .unwrap_or_default(),
+        mode: if is_dir { 0o040555 } else { 0o100444 },
+        flags,
+        ..Stat::default()
+    };
+    let raw_name = if name.to_str().is_none() {
+        Some(name.clone().into_boxed_os_str())
+    } else {
+        None
+    };
+    Entry::new(
+        CompactString::from(name.to_string_lossy().as_ref()),
+        stat,
+        EntryExtra::new(None, raw_name),
+    )
+}
+
+/// The stamp of `dir`, best-effort: an unreadable folder may not even stat.
+fn stamp_of(dir: &Path) -> DirStamp {
+    let Ok(metadata) = fs::metadata(dir) else {
+        return DirStamp {
+            modified: Timestamp::default(),
+            changed: Timestamp::default(),
+            len: 0,
+            inode: 0,
+            device: 0,
+        };
+    };
+    DirStamp {
+        modified: Timestamp::from_parts(metadata.mtime(), metadata.mtime_nsec() as u32),
+        changed: Timestamp::from_parts(metadata.ctime(), metadata.ctime_nsec() as u32),
+        len: metadata.len(),
+        inode: metadata.ino(),
+        device: metadata.dev(),
     }
 }

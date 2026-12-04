@@ -35,7 +35,25 @@ pub enum HelperOutcome {
         #[serde(with = "path_bytes::list")]
         paths: Vec<PathBuf>,
     },
+    /// A [`PrivilegedRequest::List`](super::request::PrivilegedRequest::List):
+    /// the entries of a folder the caller may not read, still read-only.
+    Listed {
+        entries: Vec<ListedEntry>,
+    },
     Cancelled,
+}
+
+/// One entry of a [`HelperOutcome::Listed`] folder: what the read-only
+/// listing shows, and nothing it needs root to learn.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ListedEntry {
+    #[serde(with = "path_bytes")]
+    pub name: std::ffi::OsString,
+    pub is_dir: bool,
+    pub is_symlink: bool,
+    pub size: u64,
+    /// Seconds since the Unix epoch; `None` when the entry has no mtime.
+    pub modified: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]

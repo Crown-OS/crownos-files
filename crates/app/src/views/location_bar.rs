@@ -21,11 +21,12 @@ use crate::{
 
 fn segments(runtime: &mut Runtime, store: Store) -> Vec<PathSegment> {
     let home = store.places.with(runtime, |places| places.home.clone());
+    let read_only = store.folder.with(runtime, |folder| folder.read_only());
     store.cwd.with(runtime, |dir| {
         if let Some(folder) = VirtualFolder::of(dir) {
             return vec![PathSegment::new(folder.label()).icon(folder.icon())];
         }
-        breadcrumbs(dir, home.as_deref())
+        let mut segments: Vec<PathSegment> = breadcrumbs(dir, home.as_deref())
             .into_iter()
             .map(|crumb| {
                 let segment = PathSegment::new(crumb.label);
@@ -35,7 +36,11 @@ fn segments(runtime: &mut Runtime, store: Store) -> Vec<PathSegment> {
                     (false, false) => segment,
                 }
             })
-            .collect()
+            .collect();
+        if read_only {
+            segments.push(PathSegment::new("administrator"));
+        }
+        segments
     })
 }
 
@@ -98,4 +103,12 @@ fn crumb_path(runtime: &mut Runtime, store: Store, index: usize) -> Option<Arc<P
             .get(index)
             .map(|crumb| crumb.path.into())
     })
+}
+
+#[cfg(test)]
+pub fn segments_dbg(runtime: &mut Runtime, store: Store) -> Vec<String> {
+    segments(runtime, store)
+        .into_iter()
+        .map(|segment| segment.label)
+        .collect()
 }

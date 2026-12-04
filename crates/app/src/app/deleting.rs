@@ -56,12 +56,20 @@ pub fn trash_selection(cx: &mut Cx, store: Store) {
         delete_selection(cx, store);
         return;
     }
+    if store.folder.with(cx, |folder| folder.read_only()) {
+        store.toasts.show(cx, "This folder is read-only");
+        return;
+    }
     let paths = selected_paths(cx, store);
     submit(cx, store, Job::Trash(paths), Purpose::Plain);
 }
 
 /// Shift+Delete: deletes the selection without the trash.
 pub fn delete_selection(cx: &mut Cx, store: Store) {
+    if store.folder.with(cx, |folder| folder.read_only()) {
+        store.toasts.show(cx, "This folder is read-only");
+        return;
+    }
     let paths = selected_paths(cx, store);
     if paths.is_empty() {
         return;

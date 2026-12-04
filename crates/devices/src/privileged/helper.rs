@@ -18,10 +18,13 @@ use crate::{
         traverse::walk, unique_name,
     },
     privileged::{
-        frame::{HelperFailure, HelperFrame, HelperOutcome, HelperReport, write_frame},
-        request::PrivilegedRequest,
+        frame::{
+            HelperFailure, HelperFrame, HelperOutcome, HelperReport, ListedEntry, write_frame,
+        },
+        request::{PrivilegedRequest, RestoredItem},
         validate::{ValidRequest, validate},
     },
+    tags::{TagError, add_tag, remove_tag},
 };
 
 pub const HELPER_PATH: &str = "/usr/lib/crownos-files/crownos-files-helper";
@@ -80,7 +83,10 @@ pub fn serve(
     let result = validate(request)
         .map_err(HelperFailure::from)
         .and_then(|valid| perform(valid, caller, cancel, output));
-    let completed = matches!(result, Ok(HelperOutcome::Completed { .. }));
+    let completed = matches!(
+        result,
+        Ok(HelperOutcome::Completed { .. } | HelperOutcome::Listed { .. })
+    );
     write_frame(output, &HelperFrame::Finished(result))?;
     Ok(completed)
 }
@@ -91,7 +97,11 @@ fn perform(
     cancel: &CancellationToken,
     output: &mut impl Write,
 ) -> Result<HelperOutcome, HelperFailure> {
+    if let PrivilegedRequest::List { dir } = valid.request() {
+        return list(dir).map(|entries| HelperOutcome::Listed { entries });
+    }
     let paths = match valid.into_inner() {
+        PrivilegedRequest::List { .. } => unreachable!("a listing returns above"),
         PrivilegedRequest::Copy {
             sources,
             destination,
@@ -128,14 +138,94 @@ fn perform(
                 path.with_file_name(new_name),
             )?]
         }
+        PrivilegedRequest::Restore { items } => {
+            let mut restored = Vec::new();
+            for item in items {
+                let RestoredItem {
+                    trashed,
+                    info,
+                    original,
+                } = item;
+                let parent = original.parent().expect("a validated original");
+                fs::create_dir_all(parent).at(parent)?;
+                let directory = trashed.is_dir();
+                let name = original.file_name().expect("a validated original");
+                let restored_to = unique_name(
+                    parent,
+                    name,
+                    if directory { Claim::Dir } else { Claim::File },
+                )
+                .at(parent)?;
+                fs::rename(&trashed, &restored_to).at(&trashed)?;
+                let _ = fs::remove_file(&info);
+                restored.push(restored_to);
+            }
+            restored
+        }
         PrivilegedRequest::Chmod { paths, mode } => {
             for path in &paths {
                 fs::set_permissions(path, Permissions::from_mode(mode)).at(path)?;
             }
             paths
         }
+        PrivilegedRequest::Tag { paths, tag, add } => {
+            for path in &paths {
+                let result = match add {
+                    true => add_tag(path, &tag),
+                    false => remove_tag(path, &tag),
+                };
+                result.map_err(|error| {
+                    let message = error.to_string();
+                    match error {
+                        TagError::Io { path, source } => HelperFailure {
+                            path,
+                            errno: source.raw_os_error(),
+                            message,
+                        },
+                        TagError::Unsupported(path) => HelperFailure {
+                            path,
+                            errno: None,
+                            message,
+                        },
+                    }
+                })?;
+            }
+            paths
+        }
     };
     Ok(HelperOutcome::Completed { paths })
+}
+
+/// The entries of `dir`: names, kinds, sizes and mtimes, as the read-only
+/// listing shows them.
+fn list(dir: &Path) -> Result<Vec<ListedEntry>, HelperFailure> {
+    let mut entries = Vec::new();
+    for entry in fs::read_dir(dir).map_err(|error| at(dir, error))? {
+        let entry = entry.map_err(|error| at(dir, error))?;
+        let metadata = entry.metadata().map_err(|error| at(&entry.path(), error))?;
+        entries.push(ListedEntry {
+            name: entry.file_name(),
+            is_dir: metadata.is_dir(),
+            is_symlink: metadata.is_symlink(),
+            size: metadata.len(),
+            modified: metadata
+                .modified()
+                .ok()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|since| since.as_secs() as i64),
+        });
+    }
+    entries.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(entries)
+}
+
+/// An I/O failure as a frame.
+fn at(path: &Path, source: io::Error) -> HelperFailure {
+    HelperFailure {
+        path: path.to_path_buf(),
+        errno: source.raw_os_error(),
+        message: source.to_string(),
+    }
 }
 
 /// Runs a copy, move or delete job on this thread's behalf, relaying its
@@ -246,7 +336,7 @@ mod tests {
     use rustix::process::{getgid, getuid};
 
     use super::*;
-    use crate::privileged::frame::read_frame;
+    use crate::{privileged::frame::read_frame, tags::read_tags};
 
     fn run(request: PrivilegedRequest) -> (bool, Vec<HelperFrame>) {
         let mut output = Vec::new();
@@ -267,6 +357,103 @@ mod tests {
             Some(HelperFrame::Finished(Ok(HelperOutcome::Completed { paths }))) => paths,
             other => panic!("not completed: {other:?}"),
         }
+    }
+
+    #[test]
+    fn restores_a_trashed_entry_and_removes_its_info_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("trash/files")).unwrap();
+        std::fs::create_dir_all(root.join("trash/info")).unwrap();
+        std::fs::create_dir(root.join("home")).unwrap();
+        std::fs::write(root.join("trash/files/note.txt"), b"hello").unwrap();
+        std::fs::write(
+            root.join("trash/info/note.txt.trashinfo"),
+            b"[Trash Info]\n",
+        )
+        .unwrap();
+
+        let (completed, frames) = run(PrivilegedRequest::Restore {
+            items: vec![RestoredItem {
+                trashed: root.join("trash/files/note.txt"),
+                info: root.join("trash/info/note.txt.trashinfo"),
+                original: root.join("home/note.txt"),
+            }],
+        });
+        assert!(completed);
+        assert_eq!(completed_paths(&frames), [root.join("home/note.txt")]);
+        assert_eq!(std::fs::read(root.join("home/note.txt")).unwrap(), b"hello");
+        assert!(!root.join("trash/files/note.txt").exists());
+        assert!(!root.join("trash/info/note.txt.trashinfo").exists());
+
+        // Restoring again with the name back in place keeps both.
+        std::fs::write(root.join("trash/files/note.txt"), b"older").unwrap();
+        std::fs::write(
+            root.join("trash/info/note.txt.trashinfo"),
+            b"[Trash Info]\n",
+        )
+        .unwrap();
+        let (_, frames) = run(PrivilegedRequest::Restore {
+            items: vec![RestoredItem {
+                trashed: root.join("trash/files/note.txt"),
+                info: root.join("trash/info/note.txt.trashinfo"),
+                original: root.join("home/note.txt"),
+            }],
+        });
+        assert_eq!(completed_paths(&frames), [root.join("home/note (2).txt")]);
+        assert_eq!(
+            std::fs::read(root.join("home/note (2).txt")).unwrap(),
+            b"older"
+        );
+    }
+
+    #[test]
+    fn lists_a_folder_the_caller_cannot_read() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::create_dir(root.join("inner")).unwrap();
+        std::fs::write(root.join("note.txt"), b"hello").unwrap();
+
+        let (completed, frames) = run(PrivilegedRequest::List { dir: root.clone() });
+        assert!(completed);
+        let Some(HelperFrame::Finished(Ok(HelperOutcome::Listed { entries }))) = frames.last()
+        else {
+            panic!("not listed: {frames:?}");
+        };
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].name, "inner");
+        assert!(entries[0].is_dir);
+        assert_eq!(entries[1].name, "note.txt");
+        assert_eq!(entries[1].size, 5);
+        assert!(!entries[1].is_dir);
+    }
+
+    #[test]
+    fn tags_and_untags_an_entry() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::write(root.join("note.txt"), b"x").unwrap();
+        let file = root.join("note.txt");
+
+        let (completed, frames) = run(PrivilegedRequest::Tag {
+            paths: vec![file.clone()],
+            tag: "Final".into(),
+            add: true,
+        });
+        assert!(completed);
+        assert_eq!(completed_paths(&frames), [file.clone()]);
+        assert_eq!(
+            read_tags(&file).unwrap(),
+            vec![compact_str::CompactString::from("Final")]
+        );
+
+        let (completed, _) = run(PrivilegedRequest::Tag {
+            paths: vec![file.clone()],
+            tag: "Final".into(),
+            add: false,
+        });
+        assert!(completed);
+        assert!(read_tags(&file).unwrap().is_empty());
     }
 
     #[test]

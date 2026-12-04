@@ -47,6 +47,7 @@ pub struct Folder {
     cursor_trace: Option<CompactString>,
     selection: Selection,
     pub scroll_offset: f32,
+    read_only: bool,
 }
 
 impl Folder {
@@ -66,11 +67,34 @@ impl Folder {
             cursor_trace: None,
             selection: Selection::default(),
             scroll_offset: 0.0,
+            read_only: false,
         }
     }
 
     pub fn dir(&self) -> &Arc<Path> {
         &self.dir
+    }
+
+    /// Read as administrator: the folder may be browsed but not changed.
+    pub fn read_only(&self) -> bool {
+        self.read_only
+    }
+
+    /// Adopts a listing the privileged helper read, as if it had streamed in.
+    /// The folder is read-only from then on, until it opens again.
+    pub fn adopt_elevated(&mut self, entries: Vec<Entry>, stamp: DirStamp) {
+        let ticket = Ticket::next();
+        self.apply(FilesOp::Part {
+            dir: Arc::clone(&self.dir),
+            ticket,
+            entries,
+        });
+        self.apply(FilesOp::Done {
+            dir: Arc::clone(&self.dir),
+            ticket,
+            stamp,
+        });
+        self.read_only = true;
     }
 
     pub fn stage(&self) -> Stage {
@@ -598,5 +622,20 @@ mod tests {
         });
         assert!(folder.is_empty());
         assert_eq!(folder.stage(), Stage::Failed(Errno::ACCESS));
+    }
+    #[test]
+    fn adopt_elevated_lists_the_entries_read_only() {
+        let mut folder = Folder::new(dir(), ViewOptions::default());
+        let stamp = DirStamp {
+            modified: Timestamp::default(),
+            changed: Timestamp::default(),
+            len: 0,
+            inode: 0,
+            device: 0,
+        };
+        folder.adopt_elevated(vec![entry("photo.jpg")], stamp);
+        assert_eq!(folder.stage(), Stage::Loaded);
+        assert!(folder.read_only());
+        assert_eq!(folder.position_of("photo.jpg"), Some(0));
     }
 }

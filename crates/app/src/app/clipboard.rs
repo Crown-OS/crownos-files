@@ -26,6 +26,10 @@ pub fn cut_selection(cx: &mut Cx, store: Store) {
 }
 
 fn offer(cx: &mut Cx, store: Store, action: ClipboardAction) {
+    if action == ClipboardAction::Cut && store.folder.with(cx, |folder| folder.read_only()) {
+        store.toasts.show(cx, "This folder is read-only");
+        return;
+    }
     let paths = selected_paths(cx, store);
     if !paths.is_empty() {
         cx.set_clipboard(file_items(action, &paths));
