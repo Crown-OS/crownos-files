@@ -11,6 +11,7 @@ use crate::{
     app::{
         file_jobs::{JobCommand, JobUpdate, finish_jobs},
         fixtures::LAUNCH,
+        tasks::{TaskDone, finish_tasks},
     },
     jobs::{
         ConflictPolicy, ConflictReply, Job, JobError, JobEvent, JobId, JobKind, Outcome, Priority,
@@ -268,5 +269,198 @@ fn a_refused_copy_offers_to_run_again_as_root() {
         [JobCommand::Elevate(PrivilegedRequest::Copy { sources, destination, .. })]
             if *sources == [photo.clone()] && destination == std::path::Path::new("/opt")
     ));
+    assert!(!window.shows(text("You don't have permission for this")));
+}
+
+fn denied(window: &mut Window, request: PrivilegedRequest) {
+    let error = JobError::Io {
+        path: "/opt/x".into(),
+        source: io::Error::from_raw_os_error(13),
+    };
+    window.answer(|cx, store| {
+        finish_tasks(cx, store, vec![TaskDone::Denied { request, error }]);
+    });
+}
+
+fn authenticate(window: &mut Window) {
+    assert!(window.shows(text("You don't have permission for this")));
+    window
+        .app
+        .click(role(Role::Button).name("Authenticate"))
+        .settle();
+    assert!(!window.shows(text("You don't have permission for this")));
+}
+
+#[test]
+fn a_denied_rename_offers_to_authenticate_and_runs_as_root() {
+    let mut window = window();
+    window.job_commands();
+    let request = PrivilegedRequest::Rename {
+        path: "/opt/x".into(),
+        new_name: "y".into(),
+    };
+    denied(&mut window, request.clone());
+    assert!(
+        window.job_commands().is_empty(),
+        "nothing runs before the click"
+    );
+    authenticate(&mut window);
+    assert_eq!(window.job_commands().len(), 1);
+    // The instant request shows no progress row and ends with its own toast.
+    let id = JobId::next();
+    events(
+        &mut window,
+        vec![JobUpdate::Submitted(id), finished(id, None)],
+    );
+    assert!(window.shows(text("Renamed")));
+}
+
+#[test]
+fn a_denied_new_folder_offers_to_authenticate_and_runs_as_root() {
+    let mut window = window();
+    window.job_commands();
+    let request = PrivilegedRequest::CreateFolder {
+        parent: "/opt".into(),
+        name: "New Folder".into(),
+    };
+    denied(&mut window, request);
+    authenticate(&mut window);
+    assert!(matches!(
+        window.job_commands().as_slice(),
+        [JobCommand::Elevate(PrivilegedRequest::CreateFolder { parent, name })]
+            if parent == std::path::Path::new("/opt") && name == "New Folder"
+    ));
+    let id = JobId::next();
+    events(
+        &mut window,
+        vec![JobUpdate::Submitted(id), finished(id, None)],
+    );
+    assert!(window.shows(text("Created the folder")));
+}
+
+#[test]
+fn cancelling_the_password_closes_the_callout_without_a_toast() {
+    let mut window = window();
+    denied(
+        &mut window,
+        PrivilegedRequest::Rename {
+            path: "/opt/x".into(),
+            new_name: "y".into(),
+        },
+    );
+    authenticate(&mut window);
+    let id = JobId::next();
+    events(
+        &mut window,
+        vec![
+            JobUpdate::Submitted(id),
+            JobUpdate::Event(JobEvent::Finished {
+                id,
+                outcome: Outcome::Cancelled,
+                undo: None,
+            }),
+        ],
+    );
+    assert!(!window.shows(text("Renamed")));
+    assert!(!window.shows(text("You don't have permission for this")));
+}
+
+#[test]
+fn dismissing_the_callout_runs_nothing() {
+    let mut window = window();
+    window.job_commands();
+    denied(
+        &mut window,
+        PrivilegedRequest::Rename {
+            path: "/opt/x".into(),
+            new_name: "y".into(),
+        },
+    );
+    window
+        .app
+        .click(role(Role::Button).name("Dismiss"))
+        .settle();
+    assert!(!window.shows(text("You don't have permission for this")));
+    assert!(window.job_commands().is_empty());
+}
+
+/// Submits `job` and has the scheduler refuse it for lack of permission.
+fn refuse(window: &mut Window, job: Job) {
+    window.answer(|cx, store| {
+        crate::app::file_jobs::submit(cx, store, job, crate::app::file_jobs::Purpose::Plain);
+    });
+    window.job_commands();
+    let id = JobId::next();
+    events(
+        window,
+        vec![
+            JobUpdate::Submitted(id),
+            JobUpdate::Event(JobEvent::Failed {
+                id,
+                error: JobError::Io {
+                    path: "/opt/photo.jpg".into(),
+                    source: io::Error::from_raw_os_error(13),
+                },
+                needs_privilege: true,
+            }),
+            JobUpdate::Event(JobEvent::Finished {
+                id,
+                outcome: Outcome::Failed,
+                undo: None,
+            }),
+        ],
+    );
+}
+
+#[test]
+fn a_refused_copy_to_several_folders_runs_one_request_for_each() {
+    let mut window = window();
+    let (one, two) = (window.dir("Downloads/one"), window.dir("Downloads/two"));
+    let transfer = |name: &str, to: &std::path::Path| crate::jobs::Transfer {
+        from: window.dir("Downloads").join(name),
+        to: to.join(name),
+    };
+    let job = Job::Copy(vec![
+        transfer("a", &one),
+        transfer("b", &two),
+        transfer("c", &one),
+    ]);
+    refuse(&mut window, job);
+    authenticate(&mut window);
+    let commands = window.job_commands();
+    let destinations: Vec<_> = commands
+        .iter()
+        .map(|command| match command {
+            JobCommand::Elevate(PrivilegedRequest::Copy {
+                sources,
+                destination,
+                ..
+            }) => (sources.len(), destination.clone()),
+            other => panic!("unexpected {other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        destinations,
+        [(2, one.to_path_buf()), (1, two.to_path_buf())]
+    );
+}
+
+#[test]
+fn a_refused_trash_offers_to_delete_permanently_as_administrator() {
+    let mut window = window();
+    let photo = window.dir("Downloads").join("photo.jpg");
+    refuse(&mut window, Job::Trash(vec![photo.clone()]));
+    assert!(window.shows(text("You don't have permission for this")));
+    authenticate(&mut window);
+    assert!(matches!(
+        window.job_commands().as_slice(),
+        [JobCommand::Elevate(PrivilegedRequest::Delete { paths })] if *paths == [photo.clone()]
+    ));
+}
+
+#[test]
+fn a_refused_empty_trash_stays_a_plain_error() {
+    let mut window = window();
+    refuse(&mut window, Job::EmptyTrash);
     assert!(!window.shows(text("You don't have permission for this")));
 }
