@@ -12,6 +12,7 @@ pub mod size_label;
 pub mod svg_raster;
 pub mod theme;
 pub mod thumb_store;
+pub mod typed_path;
 pub mod worker;
 
 pub use crownos_files_core::util::{clipboard_payload, hash, human_size, local_time, xdg_dirs};

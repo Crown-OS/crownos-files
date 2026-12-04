@@ -5,6 +5,7 @@ mod drag_drop;
 mod jobs;
 mod opening;
 mod properties;
+mod search;
 mod send_to;
 mod storage;
 mod tags;

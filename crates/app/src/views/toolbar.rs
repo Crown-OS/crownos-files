@@ -11,7 +11,10 @@ use crownui::{
 };
 
 use crate::{
-    app::navigation::{go_back, go_forward, go_up},
+    app::{
+        navigation::{go_back, go_forward, go_up},
+        search::submit_query,
+    },
     state::{NavigationState, Store},
     views::{focus_slot::focus_slot, jobs_indicator::jobs_indicator},
 };
@@ -110,7 +113,10 @@ fn view_switch(cx: &mut Cx, store: Store) -> impl View + use<> {
 /// Search: an instant filter of this folder, wider while in use, narrower when the header is.
 fn search_box(store: Store) -> impl View {
     focus_slot(
-        search(store.query).placeholder("Search").stretch(),
+        search(store.query)
+            .placeholder("Search")
+            .stretch()
+            .on_submit(move |cx, _| submit_query(cx, store)),
         store.search,
     )
     .w(bind(move |runtime: &mut Runtime| {

@@ -14,10 +14,12 @@ use crownui::prelude::{Cx, Runtime, Signal, Store as Cell};
 use tokio::{sync::mpsc::UnboundedSender, task::spawn_blocking};
 use tokio_util::sync::CancellationToken;
 
+use compact_str::CompactString;
+
 use crate::{
     app::{
-        listing::{apply_ops, reorder},
-        navigation::{QueryOnEnter, show_dir},
+        listing::{AfterChange, apply_ops, reorder},
+        navigation::{QueryOnEnter, open_dir, show_dir},
         tasks::{Task, TaskDone},
         virtual_folder::{VirtualFolder, absolute_entry, entry_at},
     },
@@ -27,6 +29,7 @@ use crate::{
         timestamp::Timestamp,
     },
     state::Store,
+    util::typed_path::{looks_like_path, resolve_typed_path},
 };
 
 /// How long typing must pause before a walk starts.
@@ -248,4 +251,36 @@ pub async fn run_search(request: SearchRequest, done: UnboundedSender<TaskDone>)
         }
     })
     .await;
+}
+
+/// Enter in the search box: a path opens — a folder itself, a file its
+/// parent with the file selected — anything else keeps searching.
+pub fn submit_query(cx: &mut Cx, store: Store) {
+    let query = store.query.get(cx);
+    if !looks_like_path(&query) {
+        return;
+    }
+    let home = store.places.with(cx, |places| places.home.clone());
+    let cwd = store.dir(cx);
+    let path = resolve_typed_path(&query, home.as_deref(), &cwd);
+    if path.is_dir() {
+        store.query.set(cx, String::new());
+        open_dir(cx, store, path.into());
+        store.file_area.focus(cx);
+    } else if path.is_file()
+        && let (Some(parent), Some(name)) = (path.parent(), path.file_name())
+    {
+        store.query.set(cx, String::new());
+        open_dir(cx, store, parent.into());
+        store.after_change.update(cx, |slot| {
+            *slot = Some(AfterChange::Select(CompactString::from(
+                name.to_string_lossy().as_ref(),
+            )));
+        });
+        store.file_area.focus(cx);
+    } else {
+        store
+            .toasts
+            .show(cx, format!("There is no folder at {query}"));
+    }
 }

@@ -1,12 +1,11 @@
 //! The two inline text edits: renaming an entry (F2) and typing a path (Ctrl+L).
 
-use std::path::PathBuf;
-
 use crownui::prelude::{Cx, Runtime};
 
 use crate::{
     app::{listing::AfterChange, navigation::open_dir, tasks::Task},
     state::Store,
+    util::typed_path::resolve_typed_path,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,10 +77,8 @@ fn rename(runtime: &mut Runtime, store: Store, position: usize, typed: String) {
 
 fn open_typed_path(cx: &mut Cx, store: Store, typed: &str) {
     let home = store.places.with(cx, |places| places.home.clone());
-    let path = match (typed.strip_prefix('~'), home) {
-        (Some(rest), Some(home)) => home.join(rest.trim_start_matches('/')),
-        _ => PathBuf::from(typed),
-    };
+    let cwd = store.dir(cx);
+    let path = resolve_typed_path(typed, home.as_deref(), &cwd);
     if path.is_dir() {
         open_dir(cx, store, path.into());
     } else {
