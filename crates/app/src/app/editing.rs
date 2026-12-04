@@ -1,12 +1,16 @@
-//! The two inline text edits: renaming an entry (F2) and typing a path (Ctrl+L).
+//! The two inline text edits: renaming an entry (F2) and typing a path (Ctrl+L, or a double
+//! click on the current folder in the path bar).
 
 use std::path::PathBuf;
 
 use crownui::prelude::{Cx, Runtime};
 
 use crate::{
-    app::{listing::AfterChange, navigation::open_dir, tasks::Task},
+    app::{
+        listing::AfterChange, navigation::open_dir, path_suggestions::PathSuggestions, tasks::Task,
+    },
     state::Store,
+    util::typed_path::folder_at,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,23 +33,39 @@ pub fn start_rename(runtime: &mut Runtime, store: Store, position: usize) {
 pub fn start_path_edit(runtime: &mut Runtime, store: Store) {
     let path = store.cwd.with(runtime, |dir| dir.display().to_string());
     store.edit_text.set(runtime, path);
+    store
+        .path_suggestions
+        .set(runtime, PathSuggestions::default());
     store.editing.set(runtime, Editing::Path);
 }
 
-/// Applies the edit in progress: renames the entry or opens the typed folder.
+/// Applies the edit in progress: renames the entry or opens the typed folder. A path that
+/// names no folder keeps the edit open, because only a folder that exists can be opened.
 pub fn commit(cx: &mut Cx, store: Store) {
     let editing = store.editing.get(cx);
-    if editing == Editing::Nothing {
-        return;
-    }
     let typed = store.edit_text.get(cx);
-    store.editing.set(cx, Editing::Nothing);
     match editing {
-        Editing::Rename(position) => rename(cx, store, position, typed),
-        Editing::Path => open_typed_path(cx, store, &typed),
-        Editing::Nothing => {}
+        Editing::Nothing => return,
+        Editing::Rename(position) => {
+            store.editing.set(cx, Editing::Nothing);
+            rename(cx, store, position, typed);
+        }
+        Editing::Path => {
+            let Some(folder) = typed_folder(cx, store, &typed) else {
+                return;
+            };
+            store.editing.set(cx, Editing::Nothing);
+            open_dir(cx, store, folder.into());
+        }
     }
     store.file_area.focus(cx);
+}
+
+/// The folder that `typed` names, read from the open folder.
+fn typed_folder(runtime: &mut Runtime, store: Store, typed: &str) -> Option<PathBuf> {
+    let home = store.places.with(runtime, |places| places.home.clone());
+    let cwd = store.cwd.get(runtime);
+    folder_at(typed, &cwd, home.as_deref())
 }
 
 pub fn cancel(cx: &mut Cx, store: Store) {
@@ -74,19 +94,4 @@ fn rename(runtime: &mut Runtime, store: Store, position: usize, typed: String) {
             name: typed.into(),
         },
     );
-}
-
-fn open_typed_path(cx: &mut Cx, store: Store, typed: &str) {
-    let home = store.places.with(cx, |places| places.home.clone());
-    let path = match (typed.strip_prefix('~'), home) {
-        (Some(rest), Some(home)) => home.join(rest.trim_start_matches('/')),
-        _ => PathBuf::from(typed),
-    };
-    if path.is_dir() {
-        open_dir(cx, store, path.into());
-    } else {
-        store
-            .toasts
-            .show(cx, format!("There is no folder at {typed}"));
-    }
 }

@@ -27,6 +27,7 @@ use crate::{
         details::details,
         file_area::file_area,
         file_menu::file_menu,
+        location_bar::location_bar,
         metrics::{LAYOUT_PADDING, SIDEBAR_WIDTH},
         open_with_dialog::open_with_dialog,
         passphrase_dialog::passphrase_dialog,
@@ -55,6 +56,8 @@ pub fn shell(cx: &mut Cx, store: Store) -> impl View + use<> {
             .bg(tint(theme, |theme| theme.surface.hairline))
     };
     let content = vstack((
+        location_bar(cx, store),
+        hairline().h(1.0),
         file_area(cx, store),
         hairline().h(1.0),
         status_bar(cx, store),

@@ -43,9 +43,8 @@ pub fn handle_key(cx: &mut Cx, store: Store, event: &mut Event<KeyboardEvent>) {
 fn leave_text_field(cx: &mut Cx, store: Store) -> bool {
     if store.editing.get(cx) != Editing::Nothing {
         cancel(cx, store);
-    } else if store.query.with(cx, |query| !query.is_empty()) {
-        store.query.set(cx, String::new());
     } else {
+        store.query.set(cx, String::new());
         store.file_area.focus(cx);
     }
     true

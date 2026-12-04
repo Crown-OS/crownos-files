@@ -27,103 +27,103 @@ window @0,0 1100x700
   button "Back" [disabled] @266,6 34x34
   button "Forward" [disabled] @306,6 34x34
   button "Up" @346,6 34x34
-  button [offscreen] @386,6 0x34
-  combo_box "Search" @394,6 320x34
-    search_field "Search" value="" @394,6 320x34
-  button @722,6 10x34
+  button @386,6 33x34
+  combo_box "Search" @427,6 240x34
+    search_field "Search" value="" @427,6 240x34
+  button @675,6 57x34
   group "View" value="List" @744,6 84x34
     radio_button "Icons" @747,9 39x28
       image @759,15.5 15x15
     radio_button "List" [checked] @786,9 39x28
       image @798,15.5 15x15
-  list "Files" [focused] @266,46 562x607
-    scroll_view @266,46 562x607
-      list @266,46 562x588
-        list_item "Brand" value="" @272,52 550x36
-          text "Brand" @326,61.6 42x16.8
-          text "Folder" @496,62.2 110x15.6
-          text "Yesterday, 18:20" @618,62.2 110x15.6
-          text "186 MB" @740,62.2 68x15.6
-        list_item "Press Kit" value="" @272,88 550x36
-          text "Press Kit" @326,97.6 75.6x16.8
-          text "Folder" @496,98.2 110x15.6
-          text "Oct 30, 2026" @618,98.2 110x15.6
-          text "312 MB" @740,98.2 68x15.6
-        list_item "Renders" value="" @272,124 550x36
-          text "Renders" @326,133.6 58.8x16.8
-          text "Folder" @496,134.2 110x15.6
-          text "Today, 08:00" @618,134.2 110x15.6
-          text "4.8 GB" @740,134.2 68x15.6
-        list_item "Soundtrack" value="" @272,160 550x36
-          text "Soundtrack" @326,169.6 84x16.8
-          text "Folder" @496,170.2 110x15.6
-          text "Nov 1, 2026" @618,170.2 110x15.6
-          text "1.1 GB" @740,170.2 68x15.6
-        list_item "aurora-wallpaper.avif" value="" @272,196 550x36
-          text "aurora-wallpaper.avif" @326,205.6 158x16.8
-          text "AVIF image" @496,206.2 110x15.6
-          text "Today, 09:14" @618,206.2 110x15.6
-          text "3.8 MB" @740,206.2 68x15.6
-        list_item "benchmarks.csv" value="" @272,232 550x36
-          text "benchmarks.csv" @326,241.6 117.6x16.8
-          text "Spreadsheet" @496,242.2 110x15.6
-          text "Oct 28, 2026" @618,242.2 110x15.6
-          text "220 KB" @740,242.2 68x15.6
-        list_item "compositor.rs" value="" @272,268 550x36
-          text "compositor.rs" @326,277.6 109.2x16.8
-          text "Source Code" @496,278.2 110x15.6
-          text "Today, 09:00" @618,278.2 110x15.6
-          text "48 KB" @740,278.2 68x15.6
-        list_item "crownbook-hero.png" value="" @272,304 550x36
-          text "crownbook-hero.png" @326,313.6 151.2x16.8
-          text "PNG image" @496,314.2 110x15.6
-          text "Oct 29, 2026" @618,314.2 110x15.6
-          text "6.1 MB" @740,314.2 68x15.6
-        list_item "crownos-2026.11-x86_64.iso" value="" @272,340 550x36
-          text "crownos-2026.11-x86_64.iso" @326,349.6 158x16.8
-          text "Disk Image" @496,350.2 110x15.6
-          text "Yesterday, 12:00" @618,350.2 110x15.6
-          text "2.4 GB" @740,350.2 68x15.6
-        list_item "interview.flac" value="selected" @272,376 550x36
-          text "interview.flac" @326,385.6 117.6x16.8
-          text "FLAC audio" @496,386.2 110x15.6
-          text "Oct 24, 2026" @618,386.2 110x15.6
-          text "43 MB" @740,386.2 68x15.6
-        list_item "keynote.pdf" value="" @272,412 550x36
-          text "keynote.pdf" @326,421.6 92.4x16.8
-          text "PDF Document" @496,422.2 110x15.6
-          text "Today, 08:00" @618,422.2 110x15.6
-          text "18 MB" @740,422.2 68x15.6
-        list_item "launch-assets.tar.zst" value="" @272,448 550x36
-          text "launch-assets.tar.zst" @326,457.6 158x16.8
-          text "ZST archive" @496,458.2 110x15.6
-          text "Nov 2, 2026" @618,458.2 110x15.6
-          text "640 MB" @740,458.2 68x15.6
-        list_item "launch-film.webm" value="" @272,484 550x36
-          text "launch-film.webm" @326,493.6 134.4x16.8
-          text "WEBM video" @496,494.2 110x15.6
-          text "Yesterday, 22:47" @618,494.2 110x15.6
-          text "84 MB" @740,494.2 68x15.6
-        list_item "launch-plan.odt" value="" @272,520 550x36
-          text "launch-plan.odt" @326,529.6 126x16.8
-          text "Document" @496,530.2 110x15.6
-          text "Nov 2, 2026" @618,530.2 110x15.6
-          text "86 KB" @740,530.2 68x15.6
-        list_item "palette.svg" value="" @272,556 550x36
-          text "palette.svg" @326,565.6 92.4x16.8
-          text "SVG image" @496,566.2 110x15.6
-          text "Oct 12, 2026" @618,566.2 110x15.6
-          text "4 KB" @740,566.2 68x15.6
-        list_item "release-notes.md" value="" @272,592 550x36
-          text "release-notes.md" @326,601.6 134.4x16.8
-          text "Markdown" @496,602.2 110x15.6
-          text "Today, 09:00" @618,602.2 110x15.6
-          text "12 KB" @740,602.2 68x15.6
-    text "" [offscreen] @547,341.1 0x16.8
-  group "Path" @276,661.6 374x24.8
-    button "More" @276,662 28x24
-    button "Documents" @322,661.6 87.6x24.8
-    button "Launch" @427.6,661.6 62.4x24.8
+  group "Path" @276,53.6 542x24.8
+    button "More" @276,54 28x24
+    button "Documents" @322,53.6 87.6x24.8
+    button "Launch" @427.6,53.6 62.4x24.8
+  list "Files" [focused] @266,87 562x566
+    scroll_view @266,87 562x566
+      list @266,87 562x588
+        list_item "Brand" value="" @272,93 550x36
+          text "Brand" @326,102.6 42x16.8
+          text "Folder" @496,103.2 110x15.6
+          text "Yesterday, 18:20" @618,103.2 110x15.6
+          text "186 MB" @740,103.2 68x15.6
+        list_item "Press Kit" value="" @272,129 550x36
+          text "Press Kit" @326,138.6 75.6x16.8
+          text "Folder" @496,139.2 110x15.6
+          text "Oct 30, 2026" @618,139.2 110x15.6
+          text "312 MB" @740,139.2 68x15.6
+        list_item "Renders" value="" @272,165 550x36
+          text "Renders" @326,174.6 58.8x16.8
+          text "Folder" @496,175.2 110x15.6
+          text "Today, 08:00" @618,175.2 110x15.6
+          text "4.8 GB" @740,175.2 68x15.6
+        list_item "Soundtrack" value="" @272,201 550x36
+          text "Soundtrack" @326,210.6 84x16.8
+          text "Folder" @496,211.2 110x15.6
+          text "Nov 1, 2026" @618,211.2 110x15.6
+          text "1.1 GB" @740,211.2 68x15.6
+        list_item "aurora-wallpaper.avif" value="" @272,237 550x36
+          text "aurora-wallpaper.avif" @326,246.6 158x16.8
+          text "AVIF image" @496,247.2 110x15.6
+          text "Today, 09:14" @618,247.2 110x15.6
+          text "3.8 MB" @740,247.2 68x15.6
+        list_item "benchmarks.csv" value="" @272,273 550x36
+          text "benchmarks.csv" @326,282.6 117.6x16.8
+          text "Spreadsheet" @496,283.2 110x15.6
+          text "Oct 28, 2026" @618,283.2 110x15.6
+          text "220 KB" @740,283.2 68x15.6
+        list_item "compositor.rs" value="" @272,309 550x36
+          text "compositor.rs" @326,318.6 109.2x16.8
+          text "Source Code" @496,319.2 110x15.6
+          text "Today, 09:00" @618,319.2 110x15.6
+          text "48 KB" @740,319.2 68x15.6
+        list_item "crownbook-hero.png" value="" @272,345 550x36
+          text "crownbook-hero.png" @326,354.6 151.2x16.8
+          text "PNG image" @496,355.2 110x15.6
+          text "Oct 29, 2026" @618,355.2 110x15.6
+          text "6.1 MB" @740,355.2 68x15.6
+        list_item "crownos-2026.11-x86_64.iso" value="" @272,381 550x36
+          text "crownos-2026.11-x86_64.iso" @326,390.6 158x16.8
+          text "Disk Image" @496,391.2 110x15.6
+          text "Yesterday, 12:00" @618,391.2 110x15.6
+          text "2.4 GB" @740,391.2 68x15.6
+        list_item "interview.flac" value="selected" @272,417 550x36
+          text "interview.flac" @326,426.6 117.6x16.8
+          text "FLAC audio" @496,427.2 110x15.6
+          text "Oct 24, 2026" @618,427.2 110x15.6
+          text "43 MB" @740,427.2 68x15.6
+        list_item "keynote.pdf" value="" @272,453 550x36
+          text "keynote.pdf" @326,462.6 92.4x16.8
+          text "PDF Document" @496,463.2 110x15.6
+          text "Today, 08:00" @618,463.2 110x15.6
+          text "18 MB" @740,463.2 68x15.6
+        list_item "launch-assets.tar.zst" value="" @272,489 550x36
+          text "launch-assets.tar.zst" @326,498.6 158x16.8
+          text "ZST archive" @496,499.2 110x15.6
+          text "Nov 2, 2026" @618,499.2 110x15.6
+          text "640 MB" @740,499.2 68x15.6
+        list_item "launch-film.webm" value="" @272,525 550x36
+          text "launch-film.webm" @326,534.6 134.4x16.8
+          text "WEBM video" @496,535.2 110x15.6
+          text "Yesterday, 22:47" @618,535.2 110x15.6
+          text "84 MB" @740,535.2 68x15.6
+        list_item "launch-plan.odt" value="" @272,561 550x36
+          text "launch-plan.odt" @326,570.6 126x16.8
+          text "Document" @496,571.2 110x15.6
+          text "Nov 2, 2026" @618,571.2 110x15.6
+          text "86 KB" @740,571.2 68x15.6
+        list_item "palette.svg" value="" @272,597 550x36
+          text "palette.svg" @326,606.6 92.4x16.8
+          text "SVG image" @496,607.2 110x15.6
+          text "Oct 12, 2026" @618,607.2 110x15.6
+          text "4 KB" @740,607.2 68x15.6
+        list_item "release-notes.md" value="" @272,633 550x36
+          text "release-notes.md" @326,642.6 134.4x16.8
+          text "Markdown" @496,643.2 110x15.6
+          text "Today, 09:00" @618,643.2 110x15.6
+          text "12 KB" @740,643.2 68x15.6
+    text "" [offscreen] @547,361.6 0x16.8
   text "16 items, 1 selected" @662,666.2 156x15.6
   button @834,6 176x28
   button "Maximize" @1010,6 28x28
