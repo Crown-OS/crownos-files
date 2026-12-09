@@ -3,7 +3,8 @@
 
 use crownconfig::ViewMode;
 use crownui::{
-    kit::{TEXT_SIZE, use_theme},
+    ext::PointerButton,
+    kit::{SwipeDirection, TEXT_SIZE, swipe_navigation, use_theme},
     prelude::{
         Cx, Listeners, Point, Role, Runtime, Semantic, Styled, View, bind, keyed, text, vstack,
         zstack,
@@ -13,6 +14,7 @@ use crownui::{
 use crate::{
     app::{
         drag_drop::{drag_over_folder, drop_on_folder, start_entry_drag},
+        navigation::{go_back, go_forward},
         selection::clear,
     },
     model::folder::Stage,
@@ -72,6 +74,11 @@ pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
         store
             .pointer
             .update(cx, |pointer| *pointer = event.position);
+        match event.button {
+            Some(PointerButton::Back) => go_back(cx, store),
+            Some(PointerButton::Forward) => go_forward(cx, store),
+            _ => {}
+        }
     })
     .on_click(move |cx, _| clear(cx, store))
     .on_context_menu(move |cx, _| {
@@ -106,6 +113,15 @@ pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
         let dir = store.dir(cx);
         drop_on_folder(cx, store, &dir, event);
     });
+    let area = swipe_navigation(
+        area,
+        bind(move |runtime: &mut Runtime| store.navigation.get(runtime).can_go_back),
+        bind(move |runtime: &mut Runtime| store.navigation.get(runtime).can_go_forward),
+        move |cx, direction| match direction {
+            SwipeDirection::Back => go_back(cx, store),
+            SwipeDirection::Forward => go_forward(cx, store),
+        },
+    );
     vstack((
         trash_bar(cx, store),
         focus_slot(area, store.file_area).flex_1().min_h(0.0),
