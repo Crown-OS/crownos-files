@@ -1,0 +1,11 @@
+name: Linux binaries
+on:
+  push:
+    tags: ['linux-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  binaries:
+    uses: Crown-OS/crownos/.github/workflows/component.yml@339a32cf93997638e69023e47469b0c3a785c600
