@@ -119,6 +119,6 @@ window @0,0 1100x700
     text "Oct 24, 2026" @846,280 236x14.4
     text "Where" @846,302.4 236x13.2
     text "Documents › Launch" @846,316.6 236x14.4
-    button "Open" @846,620 56.8x28
-    button "Send to Pixel 9 Pro" @846,654 183.8x28
+    button "Open" @846,612 57.2x32
+    button "Send to Pixel 9 Pro" @846,650 196.2x32
   list [offscreen] @550,676 0x0
