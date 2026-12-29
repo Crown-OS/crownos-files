@@ -87,8 +87,28 @@ pub fn path_field(cx: &mut Cx, store: Store) -> impl View + use<> {
 fn differently_cased(folders: &[String], typed: &str) -> Option<String> {
     let end = typed.rfind('/')? + 1;
     let (prefix, rest) = typed.split_at(end);
+    if folders.iter().any(|folder| folder == prefix) {
+        return None;
+    }
+    let folded = prefix.to_lowercase();
     folders
         .iter()
-        .find(|folder| folder.as_str() != prefix && folder.to_lowercase() == prefix.to_lowercase())
+        .find(|folder| folder.to_lowercase() == folded)
         .map(|folder| format!("{folder}{rest}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::differently_cased;
+
+    #[test]
+    fn an_exact_folder_stays_selected_when_names_differ_only_in_case() {
+        let folders = ["~/Docs/".to_owned(), "~/docs/".to_owned()];
+        assert_eq!(differently_cased(&folders, "~/Docs/"), None);
+        assert_eq!(differently_cased(&folders, "~/docs/file"), None);
+        assert_eq!(
+            differently_cased(&folders, "~/DOCS/file").as_deref(),
+            Some("~/Docs/file")
+        );
+    }
 }
