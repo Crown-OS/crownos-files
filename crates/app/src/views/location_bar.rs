@@ -86,7 +86,8 @@ pub fn location_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
             let just_opened = opened_by_click.with(cx, |at| {
                 at.is_some_and(|at| at.elapsed() < DOUBLE_CLICK_INTERVAL)
             });
-            if !just_opened && index + 1 == shown.with(cx, Vec::len) {
+            if !just_opened && crumb_path(cx, store, index).is_some_and(|dir| dir == store.dir(cx))
+            {
                 start_path_edit(cx, store);
             }
         })
