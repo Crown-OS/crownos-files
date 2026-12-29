@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path};
 
-use crate::util::typed_path::expand;
+use crate::util::typed_path::resolve_typed_path;
 
 const MOST_SUGGESTIONS: usize = 8;
 
@@ -18,7 +18,7 @@ pub fn folder_suggestions(typed: &str, cwd: &Path, home: Option<&Path>) -> Vec<S
         return vec!["~/".to_owned()];
     }
     let (base, partial) = split_at_existing_folder(typed, cwd, home);
-    let Ok(entries) = fs::read_dir(expand(base, cwd, home)) else {
+    let Ok(entries) = fs::read_dir(resolve_typed_path(base, home, cwd)) else {
         return Vec::new();
     };
     let shows_hidden = partial.starts_with('.');
@@ -59,7 +59,7 @@ fn split_at_existing_folder<'a>(
     let base_end = typed
         .match_indices('/')
         .map(|(slash, _)| slash + 1)
-        .take_while(|&end| expand(&typed[..end], cwd, home).is_dir())
+        .take_while(|&end| resolve_typed_path(&typed[..end], home, cwd).is_dir())
         .last()
         .unwrap_or(0);
     let partial = typed[base_end..].split('/').next().unwrap_or_default();
@@ -137,8 +137,8 @@ mod tests {
 
     use super::*;
 
-    fn home() -> TempDir {
-        let home = tempfile::tempdir().unwrap();
+    fn home() -> std::io::Result<TempDir> {
+        let home = tempfile::tempdir()?;
         for folder in [
             "Documents",
             "Downloads",
@@ -147,10 +147,10 @@ mod tests {
             ".config",
             "Documents/Launch",
         ] {
-            create_dir_all(home.path().join(folder)).unwrap();
+            create_dir_all(home.path().join(folder))?;
         }
-        std::fs::write(home.path().join("Draft.txt"), "").unwrap();
-        home
+        std::fs::write(home.path().join("Draft.txt"), "")?;
+        Ok(home)
     }
 
     fn suggested(home: &TempDir, typed: &str) -> Vec<String> {
@@ -158,45 +158,51 @@ mod tests {
     }
 
     #[test]
-    fn folders_that_start_with_the_typed_name_complete_it() {
-        let home = home();
+    fn folders_that_start_with_the_typed_name_complete_it() -> std::io::Result<()> {
+        let home = home()?;
         assert_eq!(suggested(&home, "~/Do"), ["~/Documents/", "~/Downloads/"]);
         assert_eq!(suggested(&home, "~/doc"), ["~/Documents/"]);
+        Ok(())
     }
 
     #[test]
-    fn a_trailing_slash_lists_every_visible_folder_inside() {
-        let home = home();
+    fn a_trailing_slash_lists_every_visible_folder_inside() -> std::io::Result<()> {
+        let home = home()?;
         assert_eq!(
             suggested(&home, "~/"),
             ["~/Desktop/", "~/Documents/", "~/Downloads/", "~/Music/"]
         );
         assert_eq!(suggested(&home, "~/Documents/"), ["~/Documents/Launch/"]);
+        Ok(())
     }
 
     #[test]
-    fn a_mistyped_name_suggests_the_folders_it_is_close_to() {
-        let home = home();
+    fn a_mistyped_name_suggests_the_folders_it_is_close_to() -> std::io::Result<()> {
+        let home = home()?;
         assert_eq!(suggested(&home, "~/Dowloads"), ["~/Downloads/"]);
         assert_eq!(suggested(&home, "~/Muisc/Old"), ["~/Music/"]);
+        Ok(())
     }
 
     #[test]
-    fn a_path_that_names_nothing_close_suggests_nothing() {
-        let home = home();
+    fn a_path_that_names_nothing_close_suggests_nothing() -> std::io::Result<()> {
+        let home = home()?;
         assert!(suggested(&home, "~/Videos").is_empty());
+        Ok(())
     }
 
     #[test]
-    fn hidden_folders_show_only_for_a_dot() {
-        let home = home();
+    fn hidden_folders_show_only_for_a_dot() -> std::io::Result<()> {
+        let home = home()?;
         assert_eq!(suggested(&home, "~/.c"), ["~/.config/"]);
+        Ok(())
     }
 
     #[test]
-    fn a_relative_name_completes_from_the_open_folder() {
-        let home = home();
+    fn a_relative_name_completes_from_the_open_folder() -> std::io::Result<()> {
+        let home = home()?;
         assert_eq!(suggested(&home, "Mu"), ["Music/"]);
+        Ok(())
     }
 
     #[test]

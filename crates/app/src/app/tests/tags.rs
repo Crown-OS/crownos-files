@@ -9,10 +9,12 @@ use crowntest::{Role, role, text};
 
 use super::window::{LISTED, Window, drain, window};
 use crate::app::{
+    file_jobs::JobCommand,
     fixtures::LAUNCH,
-    tagging::TagChange,
+    tagging::{TagChange, TagFailure},
     tasks::{Task, TaskDone, finish_tasks},
 };
+use crownos_files_devices::privileged::PrivilegedRequest;
 
 /// The tag reads the window asked for: `(generation, names)`.
 fn reads(window: &mut Window) -> Vec<(u64, Vec<CompactString>)> {
@@ -156,13 +158,54 @@ fn the_tags_page_adds_a_tag_to_the_selection_then_removes_it() {
             cx,
             store,
             vec![TaskDone::Tagged {
-                dir,
+                dir: dir.clone(),
                 tags: Vec::new(),
-                failure: Some("keynote.pdf is on a filesystem without user attributes".to_owned()),
+                failure: Some(TagFailure {
+                    paths: vec![dir.join("keynote.pdf")],
+                    tag: "Final".into(),
+                    change: TagChange::Add,
+                    message: "keynote.pdf is on a filesystem without user attributes".to_owned(),
+                    permission_denied: false,
+                }),
             }],
         );
     });
     assert!(window.shows(text("without user attributes")));
+}
+
+#[test]
+fn a_denied_tag_write_offers_to_authenticate() {
+    let mut window = window();
+    window.job_commands();
+    let dir = window.dir(LAUNCH);
+    let photo = dir.join("photo.jpg");
+    window.answer(|cx, store| {
+        finish_tasks(
+            cx,
+            store,
+            vec![TaskDone::Tagged {
+                dir: dir.clone(),
+                tags: Vec::new(),
+                failure: Some(TagFailure {
+                    paths: vec![photo.clone()],
+                    tag: "Final".into(),
+                    change: TagChange::Add,
+                    message: "photo.jpg: permission denied".to_owned(),
+                    permission_denied: true,
+                }),
+            }],
+        );
+    });
+    assert!(window.shows(text("permission denied")));
+    window
+        .app
+        .click(role(Role::Button).name("Authenticate"))
+        .settle();
+    assert!(matches!(
+        window.job_commands().as_slice(),
+        [JobCommand::Elevate(PrivilegedRequest::Tag { paths, tag, add })]
+            if *paths == [photo.clone()] && tag == "Final" && *add
+    ));
 }
 
 #[test]

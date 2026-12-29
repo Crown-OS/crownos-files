@@ -26,9 +26,15 @@ pub fn path_field(cx: &mut Cx, store: Store) -> impl View + use<> {
     cx.effect(move |runtime| {
         let typed = store.edit_text.get(runtime);
         let found = store.path_suggestions.get(runtime);
-        let current = found.typed == typed;
-        if current && let Some(folder) = differently_cased(&found.folders, &typed) {
+        let same_dir = found.cwd.as_ref() == Some(&store.dir(runtime));
+        if same_dir && let Some(folder) = differently_cased(&found.folders, &typed) {
             store.edit_text.set(runtime, folder);
+            return;
+        }
+        if !same_dir || found.typed != typed {
+            rows.set(runtime, Vec::new());
+            completion.set(runtime, String::new());
+            names_no_folder.set(runtime, false);
             return;
         }
         let continuing = found
@@ -37,7 +43,7 @@ pub fn path_field(cx: &mut Cx, store: Store) -> impl View + use<> {
             .find_map(|folder| completion_of(&typed, folder))
             .unwrap_or_default();
         completion.set(runtime, continuing);
-        names_no_folder.set(runtime, current && !found.names_folder);
+        names_no_folder.set(runtime, !found.names_folder);
         rows.set(
             runtime,
             found
@@ -57,9 +63,14 @@ pub fn path_field(cx: &mut Cx, store: Store) -> impl View + use<> {
             .suggestions(rows)
             .requires_pick(names_no_folder)
             .on_select(move |cx, index| {
-                let picked = store
-                    .path_suggestions
-                    .with(cx, |found| found.folders.get(index).cloned());
+                let typed = store.edit_text.get(cx);
+                let cwd = store.dir(cx);
+                let picked = store.path_suggestions.with(cx, |found| {
+                    if found.typed != typed || found.cwd.as_ref() != Some(&cwd) {
+                        return None;
+                    }
+                    found.folders.get(index).cloned()
+                });
                 if let Some(folder) = picked {
                     store.edit_text.set(cx, folder);
                     commit(cx, store);
@@ -74,8 +85,10 @@ pub fn path_field(cx: &mut Cx, store: Store) -> impl View + use<> {
 /// The suggested folder that `typed` names in another case, as Tab leaves it after a lowercase
 /// start. The path field takes the folder's own spelling, so that the path opens.
 fn differently_cased(folders: &[String], typed: &str) -> Option<String> {
+    let end = typed.rfind('/')? + 1;
+    let (prefix, rest) = typed.split_at(end);
     folders
         .iter()
-        .find(|folder| *folder != typed && folder.to_lowercase() == typed.to_lowercase())
-        .cloned()
+        .find(|folder| folder.as_str() != prefix && folder.to_lowercase() == prefix.to_lowercase())
+        .map(|folder| format!("{folder}{rest}"))
 }

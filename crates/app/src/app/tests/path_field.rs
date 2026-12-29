@@ -88,6 +88,18 @@ fn tab_completes_the_first_folder_that_continues_the_path() {
 fn tab_completes_a_folder_typed_in_another_case_with_its_own_spelling() {
     let mut window = window();
     type_path(&mut window, "doc");
+    window.app.press_key("Tab").type_text("La").settle();
+    window.serve_folder_suggestions();
+    assert_eq!(
+        window.app.find(location()).value,
+        Some(in_home(&window, "Documents/La"))
+    );
+}
+
+#[test]
+fn tab_uses_the_folder_spelling_before_enter() {
+    let mut window = window();
+    type_path(&mut window, "doc");
     press(&mut window, "Tab");
     assert_eq!(
         window.app.find(location()).value,
@@ -163,4 +175,19 @@ fn a_path_with_nothing_close_opens_nothing() {
         current_folder(&mut window),
         window.dir(LAUNCH).to_path_buf()
     );
+}
+
+#[test]
+fn changing_the_path_hides_rows_before_the_worker_replies() {
+    let mut window = window();
+    type_path(&mut window, "Doc");
+    let documents = in_home(&window, "Documents/");
+    assert!(
+        window
+            .app
+            .exists(role(Role::ListItem).name(documents.clone()))
+    );
+    let music = in_home(&window, "Mu");
+    window.app.press_key("Ctrl+A").type_text(&music).settle();
+    assert!(!window.app.exists(role(Role::ListItem).name(documents)));
 }

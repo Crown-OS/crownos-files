@@ -4,6 +4,8 @@
 use crownconfig::ViewMode;
 use crownui::{ext::ItemLayout, prelude::Size};
 
+use crate::util::zoom::Zoom;
+
 pub const TILE: Size = Size::new(106.0, 132.0);
 pub const TILE_GAP: (f32, f32) = (6.0, 2.0);
 pub const GRID_PADDING: f32 = 12.0;
@@ -20,9 +22,38 @@ pub const LAYOUT_PADDING: f32 = 6.0;
 pub const SIDEBAR_PADDING: f32 = 12.0;
 pub const STATUS_HEIGHT: f32 = 40.0;
 
-pub fn layout_for(mode: ViewMode) -> ItemLayout {
+/// The icon view's cell at `zoom`.
+pub fn tile(zoom: Zoom) -> Size {
+    Size::new(TILE.width * zoom.factor(), TILE.height * zoom.factor())
+}
+
+/// The icon view's thumbnail well at `zoom`.
+pub fn thumb_well(zoom: Zoom) -> Size {
+    Size::new(
+        THUMB_WELL.width * zoom.factor(),
+        THUMB_WELL.height * zoom.factor(),
+    )
+}
+
+pub fn tile_glyph_scale(zoom: Zoom) -> f32 {
+    TILE_GLYPH_SCALE * zoom.factor()
+}
+
+pub fn row_height(zoom: Zoom) -> f32 {
+    ROW_HEIGHT * zoom.factor()
+}
+
+pub fn list_icon(zoom: Zoom) -> f32 {
+    LIST_ICON * zoom.factor()
+}
+
+pub fn list_glyph_scale(zoom: Zoom) -> f32 {
+    LIST_GLYPH_SCALE * zoom.factor()
+}
+
+pub fn layout_for(mode: ViewMode, zoom: Zoom) -> ItemLayout {
     match mode {
-        ViewMode::Grid => ItemLayout::cells(TILE, TILE_GAP).with_padding(GRID_PADDING),
-        ViewMode::List => ItemLayout::rows(ROW_HEIGHT).with_padding(LIST_PADDING),
+        ViewMode::Grid => ItemLayout::cells(tile(zoom), TILE_GAP).with_padding(GRID_PADDING),
+        ViewMode::List => ItemLayout::rows(row_height(zoom)).with_padding(LIST_PADDING),
     }
 }

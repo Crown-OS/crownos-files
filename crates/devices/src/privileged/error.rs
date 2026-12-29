@@ -18,6 +18,8 @@ pub enum ValidationError {
     Forbidden(PathBuf),
     #[error("{} is not a folder", .0.display())]
     NotADirectory(PathBuf),
+    #[error("{} is not an entry of a trash folder", .0.display())]
+    NotInTrash(PathBuf),
     #[error("{path}: {source}", path = path.display())]
     Unreachable {
         path: PathBuf,

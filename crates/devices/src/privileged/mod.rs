@@ -6,11 +6,12 @@ pub mod error;
 pub mod frame;
 pub mod helper;
 pub mod request;
+mod restore;
 pub mod validate;
 
 pub use client::{HelperSession, PrivilegedClient, PrivilegedJob};
 pub use error::{PrivilegeError, ValidationError};
-pub use frame::{HelperFailure, HelperFrame, HelperOutcome, HelperReport};
+pub use frame::{HelperFailure, HelperFrame, HelperOutcome, HelperReport, ListedEntry};
 pub use helper::{Caller, HELPER_PATH, serve};
-pub use request::PrivilegedRequest;
+pub use request::{PrivilegedRequest, RestoredItem};
 pub use validate::{ValidRequest, validate};

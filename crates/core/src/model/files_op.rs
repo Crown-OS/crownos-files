@@ -59,6 +59,17 @@ impl FilesOp {
         }
     }
 
+    /// Whether this is a listing that failed for lack of permission.
+    pub fn is_permission_denied(&self) -> bool {
+        matches!(
+            self,
+            Self::Fail {
+                error: Errno::ACCESS | Errno::PERM,
+                ..
+            }
+        )
+    }
+
     /// Coalesces a batch: per directory, the last upsert or delete of each
     /// name wins and becomes at most one `Delete`, one `Upsert` and one
     /// `Size`. Listing ops pass through first, in their original order.

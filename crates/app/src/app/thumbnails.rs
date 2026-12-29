@@ -21,7 +21,7 @@ use crate::{
         thumb_store::{ThumbImage, ThumbSource, ThumbStore},
         xdg_dirs::XdgDirs,
     },
-    views::{glyph::Glyph, metrics::THUMB_WELL},
+    views::{glyph::Glyph, metrics::thumb_well},
 };
 
 /// GPU memory the uploaded thumbnails may hold.
@@ -110,7 +110,8 @@ pub fn follow_visible(cx: &mut Cx, store: Store) {
     cx.effect(move |runtime| {
         store.revision.get(runtime);
         let visible = store.scroll.visible_range(runtime);
-        let edge = (THUMB_WELL.width * scale.get(runtime)).ceil() as u32;
+        let well = thumb_well(store.zoom(runtime));
+        let edge = (well.width * scale.get(runtime)).ceil() as u32;
         request_page(runtime, store, visible, ThumbSize::covering(edge));
     });
 }

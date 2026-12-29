@@ -36,6 +36,8 @@ pub fn trash_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
             button("Restore")
                 .variant(ButtonVariant::Secondary)
                 .control_size(ButtonSize::Small)
+                // Kit buttons align to the start; center in the bar (crownui#5).
+                .self_center()
                 .disabled(bind(move |runtime: &mut Runtime| {
                     store.selection_rev.get(runtime);
                     store
@@ -46,6 +48,8 @@ pub fn trash_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
             button("Empty Trash")
                 .variant(ButtonVariant::Destructive)
                 .control_size(ButtonSize::Small)
+                // Kit buttons align to the start; center in the bar (crownui#5).
+                .self_center()
                 .disabled(bind(move |runtime: &mut Runtime| {
                     store.count.get(runtime) == 0
                 }))

@@ -5,8 +5,8 @@ use crownui::prelude::{Cx, Runtime};
 
 use crate::{
     app::{
-        editing::start_rename, navigation::open_dir, opening::open_selection, tasks::Task,
-        virtual_folder::VirtualFolder,
+        editing::start_rename, navigation::open_dir, opening::open_selection,
+        read_only::refuse_changes, tasks::Task, virtual_folder::VirtualFolder,
     },
     state::Store,
 };
@@ -49,7 +49,8 @@ pub fn open_position(cx: &mut Cx, store: Store, position: usize) {
 pub fn rename_cursor(runtime: &mut Runtime, store: Store) {
     let position = store.folder.with(runtime, |folder| {
         let cursor = folder.cursor();
-        let renamable = VirtualFolder::of(folder.dir()) != Some(VirtualFolder::Trash);
+        let renamable =
+            VirtualFolder::of(folder.dir()) != Some(VirtualFolder::Trash) && !folder.read_only();
         (renamable && folder.is_selected(cursor)).then_some(cursor)
     });
     if let Some(position) = position {
@@ -64,6 +65,9 @@ pub fn new_folder(cx: &mut Cx, store: Store) {
             cx,
             format!("Folders can't be created in {}", folder.label()),
         );
+        return;
+    }
+    if refuse_changes(cx, store, &[&dir]) {
         return;
     }
     store.run(

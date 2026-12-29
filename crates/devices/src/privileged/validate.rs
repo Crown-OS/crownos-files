@@ -6,7 +6,11 @@ use std::{
 
 use crate::{
     jobs::validate_name,
-    privileged::{error::ValidationError, request::PrivilegedRequest},
+    model::trash::{TRASH_FILES_DIR, TRASH_INFO_DIR, TRASH_INFO_SUFFIX},
+    privileged::{
+        error::ValidationError,
+        request::{PrivilegedRequest, RestoredItem},
+    },
 };
 
 /// Trees the helper never reads or writes in.
@@ -68,6 +72,31 @@ pub fn validate(request: PrivilegedRequest) -> Result<ValidRequest, ValidationEr
                 new_name,
             }
         }
+        PrivilegedRequest::Restore { items } => {
+            non_empty_paths(items.iter().map(|item| &item.trashed))?;
+            PrivilegedRequest::Restore {
+                items: items
+                    .iter()
+                    .map(|item| {
+                        let (trashed, info) = trashed_entry(item)?;
+                        Ok(RestoredItem {
+                            trashed,
+                            info,
+                            original: original(&item.original)?,
+                        })
+                    })
+                    .collect::<Result<_, ValidationError>>()?,
+            }
+        }
+        PrivilegedRequest::List { dir } => PrivilegedRequest::List { dir: folder(&dir)? },
+        PrivilegedRequest::Tag { paths, tag, add } => {
+            validate_name(OsStr::new(&tag))?;
+            PrivilegedRequest::Tag {
+                paths: entries(&paths)?,
+                tag,
+                add,
+            }
+        }
         PrivilegedRequest::Chmod { paths, mode } => {
             non_empty(&paths)?;
             PrivilegedRequest::Chmod {
@@ -92,6 +121,46 @@ fn non_empty(paths: &[PathBuf]) -> Result<(), ValidationError> {
         return Err(ValidationError::Empty);
     }
     Ok(())
+}
+
+fn non_empty_paths<'a>(
+    mut paths: impl Iterator<Item = &'a PathBuf>,
+) -> Result<(), ValidationError> {
+    if paths.next().is_none() {
+        return Err(ValidationError::Empty);
+    }
+    Ok(())
+}
+
+/// A trashed entry and its info file, laid out as the trash specification says:
+/// `<trash>/files/<name>` and `<trash>/info/<name>.trashinfo`. A restore cannot move or
+/// delete anything else.
+fn trashed_entry(item: &RestoredItem) -> Result<(PathBuf, PathBuf), ValidationError> {
+    let trashed = entry(&item.trashed)?;
+    let info = entry(&item.info)?;
+    let trash_folder = trashed
+        .parent()
+        .filter(|files| files.file_name() == Some(OsStr::new(TRASH_FILES_DIR)))
+        .and_then(Path::parent);
+    let expected_info = trash_folder
+        .zip(trashed.file_name())
+        .map(|(trash_folder, name)| {
+            let mut info_name = name.to_os_string();
+            info_name.push(TRASH_INFO_SUFFIX);
+            trash_folder.join(TRASH_INFO_DIR).join(info_name)
+        });
+    if expected_info.as_ref() != Some(&info) {
+        return Err(ValidationError::NotInTrash(trashed));
+    }
+    Ok((trashed, info))
+}
+
+/// Where a trashed entry goes back to: it does not exist yet (that is the
+/// point), so only the lexical and forbidden checks apply.
+fn original(path: &Path) -> Result<PathBuf, ValidationError> {
+    ensure_lexically_safe(path)?;
+    ensure_changeable(path)?;
+    Ok(path.to_path_buf())
 }
 
 /// The entry itself, its folder resolved: a symlink stays the link.
@@ -177,6 +246,67 @@ mod tests {
         validate(PrivilegedRequest::Delete {
             paths: vec![path.into()],
         })
+    }
+
+    #[test]
+    fn a_restore_validates_the_trash_paths_and_the_original() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        std::fs::create_dir_all(root.join("trash/files")).unwrap();
+        std::fs::create_dir_all(root.join("trash/info")).unwrap();
+        std::fs::write(root.join("trash/files/note.txt"), b"x").unwrap();
+        std::fs::write(root.join("trash/info/note.txt.trashinfo"), b"x").unwrap();
+        let item = |original: &std::path::Path| RestoredItem {
+            trashed: root.join("trash/files/note.txt"),
+            info: root.join("trash/info/note.txt.trashinfo"),
+            original: original.to_path_buf(),
+        };
+
+        // A missing trash entry, an empty list and a protected original are refused.
+        assert!(matches!(
+            validate(PrivilegedRequest::Restore {
+                items: vec![RestoredItem {
+                    trashed: root.join("trash/files/gone.txt"),
+                    ..item(&root.join("home/note.txt"))
+                }],
+            }),
+            Err(ValidationError::Unreachable { .. })
+        ));
+        assert!(matches!(
+            validate(PrivilegedRequest::Restore { items: vec![] }),
+            Err(ValidationError::Empty)
+        ));
+        assert!(matches!(
+            validate(PrivilegedRequest::Restore {
+                items: vec![item(std::path::Path::new("/proc/note.txt"))],
+            }),
+            Err(ValidationError::Forbidden(_))
+        ));
+
+        // An info file that is not the entry's own is refused.
+        std::fs::write(root.join("trash/info/other.txt.trashinfo"), b"x").unwrap();
+        assert!(matches!(
+            validate(PrivilegedRequest::Restore {
+                items: vec![RestoredItem {
+                    info: root.join("trash/info/other.txt.trashinfo"),
+                    ..item(&root.join("home/note.txt"))
+                }],
+            }),
+            Err(ValidationError::NotInTrash(_))
+        ));
+
+        // The original does not exist yet; its parent does not have to either.
+        let original = root.join("home/later/note.txt");
+        let valid = validate(PrivilegedRequest::Restore {
+            items: vec![item(&original)],
+        })
+        .unwrap();
+        assert_eq!(
+            valid.request(),
+            &PrivilegedRequest::Restore {
+                items: vec![item(&original)],
+            }
+        );
     }
 
     #[test]

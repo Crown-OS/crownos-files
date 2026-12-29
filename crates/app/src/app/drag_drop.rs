@@ -19,6 +19,7 @@ use crate::{
     app::{
         file_jobs::{Purpose, TransferMode, submit, transfer},
         pinning::show_pin_zone,
+        read_only::refuse_changes,
         selection::{ensure_selected, selected_paths},
         spring_load::{SpringLoad, arm, disarm, disarm_from},
         virtual_folder::VirtualFolder,
@@ -235,6 +236,13 @@ pub fn drop_on_folder(cx: &mut Cx, store: Store, dir: &Path, event: &mut Event<D
         DndAction::Move => TransferMode::Move,
         DndAction::Copy | DndAction::Ask => TransferMode::Copy,
     };
+    let mut changed_dirs = vec![dir];
+    if mode == TransferMode::Move {
+        changed_dirs.extend(paths.iter().filter_map(|path| path.parent()));
+    }
+    if refuse_changes(cx, store, &changed_dirs) {
+        return;
+    }
     transfer(cx, store, paths, dir, mode, Purpose::Plain);
 }
 

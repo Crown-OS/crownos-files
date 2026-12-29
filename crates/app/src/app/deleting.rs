@@ -6,6 +6,7 @@ use crownui::prelude::{Cx, Runtime, Signal, Store as Cell};
 use crate::{
     app::{
         file_jobs::{Purpose, submit},
+        read_only::refuse_changes,
         selection::selected_paths,
         virtual_folder::{VirtualFolder, trashed_at},
     },
@@ -56,12 +57,18 @@ pub fn trash_selection(cx: &mut Cx, store: Store) {
         delete_selection(cx, store);
         return;
     }
+    if refuse_changes(cx, store, &[&store.dir(cx)]) {
+        return;
+    }
     let paths = selected_paths(cx, store);
     submit(cx, store, Job::Trash(paths), Purpose::Plain);
 }
 
 /// Shift+Delete: deletes the selection without the trash.
 pub fn delete_selection(cx: &mut Cx, store: Store) {
+    if refuse_changes(cx, store, &[&store.dir(cx)]) {
+        return;
+    }
     let paths = selected_paths(cx, store);
     if paths.is_empty() {
         return;

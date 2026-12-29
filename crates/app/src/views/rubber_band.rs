@@ -66,7 +66,7 @@ fn content_point(runtime: &mut Runtime, store: Store, position: Point) -> Point 
 
 fn geometry(runtime: &mut Runtime, store: Store) -> (ItemLayout, f32, usize) {
     (
-        layout_for(store.view_mode.get(runtime)),
+        layout_for(store.view_mode.get(runtime), store.zoom(runtime)),
         store.scroll.size().get(runtime).width,
         store.count.get(runtime),
     )

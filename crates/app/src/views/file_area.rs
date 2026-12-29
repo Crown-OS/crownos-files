@@ -3,9 +3,10 @@
 
 use crownconfig::ViewMode;
 use crownui::{
-    kit::{TEXT_SIZE, use_theme},
+    ext::PointerButton,
+    kit::{SwipeDirection, TEXT_SIZE, swipe_navigation, use_theme},
     prelude::{
-        Cx, Listeners, Point, Role, Runtime, Semantic, Styled, View, bind, show, text, vstack,
+        Cx, Listeners, Point, Role, Runtime, Semantic, Styled, View, bind, keyed, text, vstack,
         zstack,
     },
 };
@@ -13,11 +14,12 @@ use crownui::{
 use crate::{
     app::{
         drag_drop::{drag_over_folder, drop_on_folder, start_entry_drag},
+        navigation::{go_back, go_forward},
         selection::clear,
     },
     model::folder::Stage,
     state::Store,
-    util::theme::tint,
+    util::{theme::tint, zoom::Zoom},
     views::{
         drive_busy_callout::drive_busy_callout,
         elevation_callout::elevation_callout,
@@ -33,10 +35,13 @@ use crate::{
 pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
     let theme = use_theme(cx);
     let anchor = cx.store(None::<Point>);
-    let views = show(
-        bind(move |runtime: &mut Runtime| store.view_mode.get(runtime) == ViewMode::Grid),
-        move || file_grid(store),
-        move || file_list(store),
+    // Rebuilt for each view mode and zoom: the lazy views take their cell size when they mount.
+    let views = keyed(
+        move |runtime| (store.view_mode.get(runtime), store.zoom(runtime)),
+        move |_, (mode, zoom): (ViewMode, Zoom)| match mode {
+            ViewMode::Grid => file_grid(store, zoom).boxed(),
+            ViewMode::List => file_list(store, zoom).boxed(),
+        },
     )
     .flex_col()
     .w_full()
@@ -69,6 +74,11 @@ pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
         store
             .pointer
             .update(cx, |pointer| *pointer = event.position);
+        match event.button {
+            Some(PointerButton::Back) => go_back(cx, store),
+            Some(PointerButton::Forward) => go_forward(cx, store),
+            _ => {}
+        }
     })
     .on_click(move |cx, _| clear(cx, store))
     .on_context_menu(move |cx, _| {
@@ -103,6 +113,15 @@ pub fn file_area(cx: &mut Cx, store: Store) -> impl View + use<> {
         let dir = store.dir(cx);
         drop_on_folder(cx, store, &dir, event);
     });
+    let area = swipe_navigation(
+        area,
+        bind(move |runtime: &mut Runtime| store.navigation.get(runtime).can_go_back),
+        bind(move |runtime: &mut Runtime| store.navigation.get(runtime).can_go_forward),
+        move |cx, direction| match direction {
+            SwipeDirection::Back => go_back(cx, store),
+            SwipeDirection::Forward => go_forward(cx, store),
+        },
+    );
     vstack((
         trash_bar(cx, store),
         focus_slot(area, store.file_area).flex_1().min_h(0.0),

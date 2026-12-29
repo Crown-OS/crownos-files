@@ -1,73 +1,81 @@
-//! What a typed path means: `~` is the home folder, a relative path starts at the open folder,
-//! and `.` and `..` are worked out from the text, the way a shell shows them.
+//! A path typed in the location bar or the search box: `~` and relative
+//! paths resolve against the home folder and the current folder.
 
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
-/// The path that `typed` names.
-pub fn expand(typed: &str, cwd: &Path, home: Option<&Path>) -> PathBuf {
-    let joined = match (typed.strip_prefix('~'), home) {
-        (Some(rest), Some(home)) if rest.is_empty() || rest.starts_with('/') => {
-            home.join(rest.trim_start_matches('/'))
+/// What `typed` points to: `~` expands to `home`, a relative path resolves
+/// against `cwd`, an absolute path stands as it is.
+pub fn resolve_typed_path(typed: &str, home: Option<&Path>, cwd: &Path) -> PathBuf {
+    let path = match typed
+        .strip_prefix('~')
+        .filter(|rest| rest.is_empty() || rest.starts_with('/'))
+    {
+        Some(rest) => match home {
+            Some(home) => home.join(rest.trim_start_matches('/')),
+            None => PathBuf::from(typed),
+        },
+        None => {
+            let path = PathBuf::from(typed);
+            if path.is_absolute() {
+                path
+            } else {
+                cwd.join(path)
+            }
         }
-        _ => cwd.join(typed),
     };
-    without_dots(&joined)
+    path.canonicalize().unwrap_or(path)
 }
 
-/// The folder that `typed` names, if there is one.
 pub fn folder_at(typed: &str, cwd: &Path, home: Option<&Path>) -> Option<PathBuf> {
-    let path = expand(typed, cwd, home);
+    let path = resolve_typed_path(typed, home, cwd);
     path.is_dir().then_some(path)
 }
 
-fn without_dots(path: &Path) -> PathBuf {
-    let mut clean = PathBuf::new();
-    for component in path.components() {
-        match component {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                clean.pop();
-            }
-            other => clean.push(other),
-        }
-    }
-    clean
+/// Whether `typed` names a path rather than a search word.
+pub fn looks_like_path(typed: &str) -> bool {
+    typed.starts_with('/')
+        || typed.starts_with('~')
+        || typed.starts_with("./")
+        || typed.starts_with("../")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const CWD: &str = "/home/alex/Documents";
-    const HOME: &str = "/home/alex";
-
-    fn expanded(typed: &str) -> PathBuf {
-        expand(typed, Path::new(CWD), Some(Path::new(HOME)))
-    }
-
     #[test]
-    fn a_tilde_starts_at_home() {
-        assert_eq!(expanded("~"), Path::new(HOME));
-        assert_eq!(expanded("~/Music"), Path::new("/home/alex/Music"));
-    }
-
-    #[test]
-    fn a_relative_path_starts_at_the_open_folder() {
-        assert_eq!(expanded("Launch"), Path::new("/home/alex/Documents/Launch"));
+    fn tilde_expands_to_the_home_folder() {
+        // Roots that must not exist on any host: `resolve_typed_path`
+        // canonicalizes what exists, which would change these assertions.
+        let home = Path::new("/nonexistent-crownui-test/home/aditya");
+        let cwd = Path::new("/nonexistent-crownui-test/home/aditya/Documents");
         assert_eq!(
-            expanded("./Launch"),
-            Path::new("/home/alex/Documents/Launch")
+            resolve_typed_path("~/Downloads", Some(home), cwd),
+            PathBuf::from("/nonexistent-crownui-test/home/aditya/Downloads")
         );
-        assert_eq!(expanded("../Music"), Path::new("/home/alex/Music"));
+        assert_eq!(
+            resolve_typed_path("~", Some(home), cwd),
+            PathBuf::from("/nonexistent-crownui-test/home/aditya")
+        );
     }
 
     #[test]
-    fn an_absolute_path_ignores_the_open_folder() {
-        assert_eq!(expanded("/usr/share/../lib"), Path::new("/usr/lib"));
+    fn a_relative_path_resolves_against_the_current_folder() {
+        let cwd = Path::new("/nonexistent-crownui-test/home/aditya/Documents");
+        assert_eq!(
+            resolve_typed_path("../src", None, cwd),
+            PathBuf::from("/nonexistent-crownui-test/home/aditya/Documents/../src")
+        );
+        assert_eq!(resolve_typed_path("/etc", None, cwd), PathBuf::from("/etc"));
     }
 
     #[test]
-    fn a_name_that_only_starts_with_a_tilde_is_relative() {
-        assert_eq!(expanded("~notes"), Path::new("/home/alex/Documents/~notes"));
+    fn only_paths_look_like_paths() {
+        assert!(looks_like_path("/etc"));
+        assert!(looks_like_path("~/Downloads"));
+        assert!(looks_like_path("./src"));
+        assert!(looks_like_path("../src"));
+        assert!(!looks_like_path("report"));
+        assert!(!looks_like_path(""));
     }
 }

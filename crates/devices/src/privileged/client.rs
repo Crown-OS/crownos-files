@@ -17,7 +17,8 @@ use crate::{
     privileged::{
         error::PrivilegeError,
         frame::{
-            HelperFailure, HelperFrame, HelperOutcome, HelperReport, read_frame_async, write_frame,
+            HelperFailure, HelperFrame, HelperOutcome, HelperReport, ListedEntry, read_frame_async,
+            write_frame,
         },
         helper::HELPER_PATH,
         request::PrivilegedRequest,
@@ -230,6 +231,17 @@ impl HelperSession {
         let status = self.child.wait().await.map_err(PrivilegeError::Pipe)?;
         settle(self.outcome, status)
     }
+
+    /// Waits for the helper to exit; the entries it listed. Only for a
+    /// [`PrivilegedRequest::List`].
+    pub async fn finish_listing(mut self) -> Result<Vec<ListedEntry>, PrivilegeError> {
+        while self.next_report().await?.is_some() {}
+        let status = self.child.wait().await.map_err(PrivilegeError::Pipe)?;
+        match self.outcome {
+            Some(Ok(HelperOutcome::Listed { entries })) => Ok(entries),
+            other => settle(other, status).map(|_| Vec::new()),
+        }
+    }
 }
 
 fn settle(
@@ -238,6 +250,7 @@ fn settle(
 ) -> Result<Vec<PathBuf>, PrivilegeError> {
     match outcome {
         Some(Ok(HelperOutcome::Completed { paths })) => Ok(paths),
+        Some(Ok(HelperOutcome::Listed { .. })) => Ok(Vec::new()),
         Some(Ok(HelperOutcome::Cancelled)) => Err(PrivilegeError::Cancelled),
         Some(Err(failure)) => Err(PrivilegeError::Failed(failure)),
         None => Err(PrivilegeError::from_exit_code(status.code())),

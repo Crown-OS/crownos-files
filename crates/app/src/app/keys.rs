@@ -20,8 +20,10 @@ use crate::{
         quick_look::toggle_quick_look,
         selection::{clear, move_cursor, select_all},
         type_ahead::starts_with_folded,
+        zoom::zoom_by,
     },
     state::Store,
+    util::zoom::Zoom,
     views::{file_menu::open_menu, metrics::layout_for},
 };
 
@@ -50,7 +52,7 @@ fn leave_text_field(cx: &mut Cx, store: Store) -> bool {
     true
 }
 
-fn shortcut(cx: &mut Cx, store: Store, key: Key, modifiers: Modifiers) -> bool {
+pub(crate) fn shortcut(cx: &mut Cx, store: Store, key: Key, modifiers: Modifiers) -> bool {
     let command = modifiers.ctrl_key || modifiers.meta_key;
     match key {
         Key::Character(character) if command => {
@@ -97,6 +99,10 @@ fn command_shortcut(cx: &mut Cx, store: Store, character: char, shift: bool) -> 
         ('x', _) => cut_selection(cx, store),
         ('v', _) => paste(cx, store),
         ('z', _) => undo(cx, store),
+        // Shift turns `=` into `+` and `-` into `_` on a US layout; the keypad sends `+` and `-`.
+        ('+' | '=', true) | ('+', false) => zoom_by(cx, store, Zoom::step_in),
+        ('-' | '_', _) => zoom_by(cx, store, Zoom::step_out),
+        ('0', true) => zoom_by(cx, store, Zoom::reset),
         _ => return false,
     }
     true
@@ -112,7 +118,8 @@ fn step(cx: &mut Cx, store: Store, key: NamedKey, extend: bool) -> bool {
         ViewMode::List => 1,
     };
     let viewport = store.scroll.size().get(cx).height;
-    let rows_per_page = ((viewport / layout_for(mode).stride()).floor() as usize).max(1);
+    let rows_per_page =
+        ((viewport / layout_for(mode, store.zoom(cx)).stride()).floor() as usize).max(1);
     let (cursor, has_selection) = store.folder.with(cx, |folder| {
         (folder.cursor(), !folder.selection().is_empty())
     });

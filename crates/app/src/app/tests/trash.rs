@@ -74,6 +74,28 @@ fn show_trash(window: &mut Window) -> Vec<TrashedItem> {
 }
 
 #[test]
+fn the_trash_bar_centers_its_buttons() {
+    let mut window = window();
+    show_trash(&mut window);
+    fn center_y(window: &mut Window, query: crowntest::Query) -> f32 {
+        let bounds = window.app.find(query).bounds;
+        bounds.origin.y + bounds.size.height / 2.0
+    }
+    let bar = center_y(
+        &mut window,
+        text("Items in the Trash are deleted for good when it is emptied"),
+    );
+    assert_eq!(
+        center_y(&mut window, role(Role::Button).name("Restore")),
+        bar
+    );
+    assert_eq!(
+        center_y(&mut window, role(Role::Button).name("Empty Trash")),
+        bar
+    );
+}
+
+#[test]
 fn the_trash_lists_what_list_trash_found_under_the_original_names() {
     let mut window = window();
     show_trash(&mut window);

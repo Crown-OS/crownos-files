@@ -9,7 +9,7 @@ use std::{
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tokio::io::{AsyncRead, AsyncReadExt};
 
-use crate::{jobs::JobError, privileged::error::ValidationError, util::path_bytes};
+use crate::{jobs::JobError, privileged::error::ValidationError, tags::TagError, util::path_bytes};
 
 /// Larger frames are refused: no request or reply needs this much.
 pub const MAX_FRAME_LEN: usize = 64 << 20;
@@ -35,7 +35,25 @@ pub enum HelperOutcome {
         #[serde(with = "path_bytes::list")]
         paths: Vec<PathBuf>,
     },
+    /// A [`PrivilegedRequest::List`](super::request::PrivilegedRequest::List):
+    /// the entries of a folder the caller may not read, still read-only.
+    Listed {
+        entries: Vec<ListedEntry>,
+    },
     Cancelled,
+}
+
+/// One entry of a [`HelperOutcome::Listed`] folder: what the read-only
+/// listing shows, and nothing it needs root to learn.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ListedEntry {
+    #[serde(with = "path_bytes")]
+    pub name: std::ffi::OsString,
+    pub is_dir: bool,
+    pub is_symlink: bool,
+    pub size: u64,
+    /// Seconds since the Unix epoch; `None` when the entry has no mtime.
+    pub modified: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
@@ -70,6 +88,21 @@ impl From<JobError> for HelperFailure {
             path,
             errno,
             message: error.to_string(),
+        }
+    }
+}
+
+impl From<TagError> for HelperFailure {
+    fn from(error: TagError) -> Self {
+        let message = error.to_string();
+        let (path, errno) = match error {
+            TagError::Io { path, source } => (path, source.raw_os_error()),
+            TagError::Unsupported(path) => (path, None),
+        };
+        Self {
+            path,
+            errno,
+            message,
         }
     }
 }

@@ -27,6 +27,7 @@ pub mod pinning;
 pub mod privilege;
 pub mod properties;
 pub mod quick_look;
+pub mod read_only;
 pub mod root;
 pub mod search;
 pub mod selection;
@@ -41,6 +42,7 @@ pub mod thumbnails;
 pub mod type_ahead;
 pub mod unlock;
 pub mod virtual_folder;
+pub mod zoom;
 
 pub use root::root;
 pub use shell::shell;
