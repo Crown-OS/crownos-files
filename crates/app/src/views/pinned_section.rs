@@ -4,6 +4,7 @@
 use std::{path::Path, sync::Arc};
 
 use crownui::{
+    ext::{Key, NamedKey},
     kit::{
         ButtonOptions, ButtonVariant, SidebarItemOptions, Theme, icon_button, icon_colored, icons,
         sidebar_item, sidebar_section, use_theme,
@@ -67,28 +68,29 @@ fn pinned_row(cx: &mut Cx, store: Store, dir: Signal<Arc<Path>>) -> AnyView {
     );
     let hovered = cx.signal(false);
     let (current, opened, unpinned) = (dir.clone(), dir.clone(), dir.clone());
-    let unpin_button = move || {
-        let unpinned = unpinned.clone();
-        icon_button(icons::X, "Unpin")
-            .variant(ButtonVariant::Ghost)
-            .on_click(move |cx, event| {
+    // Always there, so the keyboard reaches it; seen only under the pointer or the focus.
+    let unpin_button = icon_button(icons::X, "Unpin")
+        .variant(ButtonVariant::Ghost)
+        .opacity(bind(
+            move |runtime: &mut Runtime| if hovered.get(runtime) { 1.0 } else { 0.0 },
+        ))
+        .focus_visible(|variant| variant.opacity(1.0))
+        .on_key_down(|_, event| {
+            // The window would open the selected files instead.
+            if matches!(event.key, Key::Named(NamedKey::Enter | NamedKey::Space)) {
                 event.stop_propagation();
-                unpin(cx, store, &unpinned);
-            })
-    };
+            }
+        })
+        .on_click(move |cx, event| {
+            event.stop_propagation();
+            unpin(cx, store, &unpinned);
+        });
     let item = sidebar_item(
         name.clone(),
         icons::FOLDER,
         bind(move |runtime: &mut Runtime| store.cwd.with(runtime, |cwd| *cwd == current)),
     )
-    .trailing(
-        show(
-            bind(move |runtime: &mut Runtime| hovered.get(runtime)),
-            unpin_button,
-            || hstack(()),
-        )
-        .flex_row(),
-    )
+    .trailing(unpin_button)
     .label(name)
     .on_pointer_enter(move |cx, _| hovered.set(cx, true))
     .on_pointer_leave(move |cx, _| hovered.set(cx, false))
