@@ -11,3 +11,8 @@ Keywords=folder;directory;explorer;browse;drive;
 MimeType=inode/directory;
 StartupNotify=true
 StartupWMClass=crownos-files
+Actions=OpenHome;
+
+[Desktop Action OpenHome]
+Name=Open Home Folder
+Exec=crownos-files

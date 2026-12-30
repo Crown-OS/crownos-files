@@ -25,10 +25,13 @@ pub fn parse_uri_list(payload: &[u8]) -> impl Iterator<Item = PathBuf> + '_ {
 
 /// The local path a `file://` URI names, or `None` for another scheme or host.
 pub fn uri_to_path(uri: &[u8]) -> Option<PathBuf> {
-    let rest = uri.strip_prefix(FILE_SCHEME)?;
+    let (scheme, rest) = uri.split_at_checked(FILE_SCHEME.len())?;
+    if !scheme.eq_ignore_ascii_case(FILE_SCHEME) {
+        return None;
+    }
     let path = match rest.iter().position(|&byte| byte == b'/') {
         Some(0) => rest,
-        Some(slash) if &rest[..slash] == LOCALHOST => &rest[slash..],
+        Some(slash) if rest[..slash].eq_ignore_ascii_case(LOCALHOST) => &rest[slash..],
         _ => return None,
     };
     Some(PathBuf::from(OsString::from_vec(percent_decode(path))))

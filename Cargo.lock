@@ -2927,6 +2927,7 @@ dependencies = [
 name = "reactive"
 version = "0.2.0"
 dependencies = [
+ "rustc-hash",
  "slotmap",
  "smallvec",
  "thiserror 2.0.21",

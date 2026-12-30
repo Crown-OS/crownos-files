@@ -86,6 +86,25 @@ mod tests {
     }
 
     #[test]
+    fn pasted_file_uris_ignore_scheme_and_host_case_but_preserve_the_path() {
+        let payload = b"cut\r\nFILE:///tmp/Photo%201.JPG\r\nFile://LOCALHOST/tmp/Notes%23A\r\n";
+        assert_eq!(
+            decode_gnome_copied_files(payload),
+            Some((
+                ClipboardAction::Cut,
+                vec![
+                    PathBuf::from("/tmp/Photo 1.JPG"),
+                    PathBuf::from("/tmp/Notes#A")
+                ]
+            ))
+        );
+        assert_eq!(
+            decode_uri_list(b"file://LocalHost/tmp/Report\r\nFILE://Elsewhere/tmp/Report\r\n"),
+            [PathBuf::from("/tmp/Report")]
+        );
+    }
+
+    #[test]
     fn gnome_payloads_round_trip_both_actions() {
         let paths = sample();
         for action in [ClipboardAction::Copy, ClipboardAction::Cut] {

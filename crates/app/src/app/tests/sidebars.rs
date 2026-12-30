@@ -3,9 +3,13 @@
 
 use crownconfig::Files;
 use crowntest::{Role, role};
+use crownui::ext::ListenerKind;
 
-use super::window::window;
-use crate::app::config_sync::{apply, sync_config};
+use super::window::{Window, window};
+use crate::app::{
+    config_sync::{apply, sync_config},
+    fixtures::LAUNCH,
+};
 
 #[test]
 fn the_details_toggle_hides_and_shows_the_inspector() {
@@ -105,4 +109,43 @@ fn both_states_are_saved_when_they_change() {
     let saved = crownconfig::load_files();
     assert!(!saved.details_visible);
     assert!(saved.sidebar_compact);
+}
+
+/// More than the window has, so a walk with Tab passes them all.
+const MOST_TAB_STOPS: usize = 100;
+
+#[test]
+fn a_pinned_folder_can_be_unpinned_from_the_keyboard() {
+    let mut window = window();
+    let folder = window.dir(LAUNCH).join("Press Kit").into();
+    window.answer(|cx, store| store.pinned.set(cx, vec![folder]));
+    window.app.advance_ms(600);
+    let row = window
+        .app
+        .find(role(Role::MenuItem).name("Press Kit"))
+        .bounds;
+    let unpin_opacity = |window: &mut Window| {
+        window
+            .app
+            .ui()
+            .cx()
+            .tree()
+            .iter()
+            .filter(|(_, node)| node.listens_to(ListenerKind::Click))
+            .find(|(_, node)| {
+                let bounds = node.geometry().window_rect;
+                row.contains(bounds.center()) && bounds.size.width < row.size.width / 2.0
+            })
+            .map(|(_, node)| node.visual().opacity)
+    };
+    assert_eq!(unpin_opacity(&mut window), Some(0.0));
+
+    window.app.focus(role(Role::MenuItem).name("Press Kit"));
+    let reached = (0..MOST_TAB_STOPS).any(|_| {
+        window.app.press_key("Tab").settle();
+        unpin_opacity(&mut window) == Some(1.0)
+    });
+    assert!(reached, "Tab never shows the Unpin button");
+    window.app.press_key("Enter").settle();
+    assert!(window.answer(|cx, store| store.pinned.with(cx, Vec::is_empty)));
 }

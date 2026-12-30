@@ -44,7 +44,7 @@ fn trashed(window: &Window) -> Vec<TrashedItem> {
         .collect()
 }
 
-fn show_trash(window: &mut Window) -> Vec<TrashedItem> {
+pub(super) fn show_trash(window: &mut Window) -> Vec<TrashedItem> {
     let tasks = open_place(window, "Trash");
     assert!(
         tasks

@@ -11,26 +11,6 @@ use crate::{
     state::Store,
 };
 
-/// Actions whose backends arrive with the next milestones; each says so when used.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Deferred {
-    Compress,
-}
-
-impl Deferred {
-    fn label(self) -> &'static str {
-        match self {
-            Self::Compress => "Compress",
-        }
-    }
-}
-
-pub fn deferred(cx: &mut Cx, store: Store, action: Deferred) {
-    store
-        .toasts
-        .show(cx, format!("{} is not available yet", action.label()));
-}
-
 /// Opens the entry at `position`: a folder navigates, a file goes to its opener.
 pub fn open_position(cx: &mut Cx, store: Store, position: usize) {
     let target = store.folder.with(cx, |folder| {
