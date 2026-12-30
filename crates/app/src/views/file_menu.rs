@@ -8,12 +8,12 @@ use crownui::{
         MenuRowOptions, context_menu_at, icons, menu_header, menu_item, menu_item_disabled,
         menu_separator, menu_submenu,
     },
-    prelude::{AnyView, Cx, Listeners, Runtime, Styled, View, keyed, vstack},
+    prelude::{AnyView, Cx, Listeners, Runtime, Semantic, Styled, View, keyed, vstack},
 };
 
 use crate::{
     app::{
-        actions::{Deferred, deferred, new_folder, rename_cursor, set_view_mode, toggle_hidden},
+        actions::{new_folder, rename_cursor, set_view_mode, toggle_hidden},
         clipboard::{copy_selection, cut_selection, duplicate_selection, paste},
         deleting::{delete_selection, empty_trash, restore_selection, trash_selection},
         opening::{MenuApp, choose_app, open_selection, open_with, request_menu_apps},
@@ -36,12 +36,23 @@ pub enum MenuPage {
     SendTo,
 }
 
+/// What can be done in the open folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FolderAbilities {
+    /// What is in it can be renamed, moved or deleted.
+    changes_entries: bool,
+    /// New files and folders can go into it.
+    takes_files: bool,
+    has_entries: bool,
+}
+
 /// What the menu shows, rebuilt whenever it changes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct MenuContent {
     has_selection: bool,
     page: MenuPage,
     in_trash: bool,
+    abilities: FolderAbilities,
     apps: Option<Vec<MenuApp>>,
     tags: Vec<(String, bool)>,
     peers: Vec<Peer>,
@@ -65,8 +76,10 @@ pub fn file_menu(store: Store) -> impl View {
                     (MenuPage::Tags, _, _) => tag_items(store, content.tags),
                     (MenuPage::SendTo, _, _) => send_items(store, content.peers),
                     (MenuPage::Main, true, true) => trash_items(store),
-                    (MenuPage::Main, true, false) => entry_items(store),
-                    (MenuPage::Main, false, in_trash) => folder_items(store, in_trash),
+                    (MenuPage::Main, true, false) => entry_items(store, content.abilities),
+                    (MenuPage::Main, false, in_trash) => {
+                        folder_items(store, in_trash, content.abilities)
+                    }
                 };
                 vstack(items).items_stretch()
             },
@@ -79,14 +92,19 @@ pub fn file_menu(store: Store) -> impl View {
 fn content(runtime: &mut Runtime, store: Store) -> MenuContent {
     store.selection_rev.get(runtime);
     let page = store.menu_page.get(runtime);
+    let virtual_folder = store.cwd.with(runtime, |dir| VirtualFolder::of(dir));
+    let changes_entries = !store.folder.with(runtime, |folder| folder.read_only());
     MenuContent {
         has_selection: store
             .folder
             .with(runtime, |folder| !folder.selection().is_empty()),
         page,
-        in_trash: store.cwd.with(runtime, |dir| {
-            VirtualFolder::of(dir) == Some(VirtualFolder::Trash)
-        }),
+        in_trash: virtual_folder == Some(VirtualFolder::Trash),
+        abilities: FolderAbilities {
+            changes_entries,
+            takes_files: changes_entries && virtual_folder.is_none(),
+            has_entries: store.count.get(runtime) > 0,
+        },
         apps: match page {
             MenuPage::OpenWith => store.opening.menu_apps.get(runtime),
             _ => None,
@@ -106,10 +124,26 @@ fn content(runtime: &mut Runtime, store: Store) -> MenuContent {
 }
 
 fn item(label: &str, icon: &'static str, store: Store, run: fn(&mut Cx, Store)) -> AnyView {
-    menu_item(label)
-        .leading_icon(icon)
-        .on_click(move |cx, _| run(cx, store))
-        .boxed()
+    item_if(true, label, icon, None, store, run)
+}
+
+/// A row that runs `run`, dimmed and inert unless `enabled`.
+fn item_if(
+    enabled: bool,
+    label: &str,
+    icon: &'static str,
+    shortcut: Option<&str>,
+    store: Store,
+    run: fn(&mut Cx, Store),
+) -> AnyView {
+    let row = menu_item(label).leading_icon(icon);
+    match shortcut {
+        Some(shortcut) => row.shortcut_hint(shortcut),
+        None => row,
+    }
+    .disabled(!enabled)
+    .on_click(move |cx, _| run(cx, store))
+    .boxed()
 }
 
 /// A row that turns the menu to `page`, keeping it open.
@@ -134,13 +168,6 @@ pub fn back_item(store: Store) -> AnyView {
         .boxed()
 }
 
-fn later(label: &str, icon: &'static str, store: Store, action: Deferred) -> AnyView {
-    menu_item(label)
-        .leading_icon(icon)
-        .on_click(move |cx, _| deferred(cx, store, action))
-        .boxed()
-}
-
 fn open_items(store: Store) -> [AnyView; 2] {
     [
         menu_item("Open")
@@ -156,47 +183,80 @@ fn open_items(store: Store) -> [AnyView; 2] {
     ]
 }
 
-fn entry_items(store: Store) -> Vec<AnyView> {
+fn entry_items(store: Store, abilities: FolderAbilities) -> Vec<AnyView> {
+    let FolderAbilities {
+        changes_entries,
+        takes_files,
+        ..
+    } = abilities;
     let [open, quick_look] = open_items(store);
     vec![
         open,
         page_item("Open With", icons::APP_WINDOW, store, MenuPage::OpenWith),
         quick_look,
         menu_separator().boxed(),
-        menu_item("Cut")
-            .leading_icon(icons::SCISSORS)
-            .shortcut_hint("Ctrl+X")
-            .on_click(move |cx, _| cut_selection(cx, store))
-            .boxed(),
-        menu_item("Copy")
-            .leading_icon(icons::COPY)
-            .shortcut_hint("Ctrl+C")
-            .on_click(move |cx, _| copy_selection(cx, store))
-            .boxed(),
-        menu_item("Paste")
-            .leading_icon(icons::CLIPBOARD_PASTE)
-            .shortcut_hint("Ctrl+V")
-            .on_click(move |cx, _| paste(cx, store))
-            .boxed(),
+        item_if(
+            changes_entries,
+            "Cut",
+            icons::SCISSORS,
+            Some("Ctrl+X"),
+            store,
+            cut_selection,
+        ),
+        item_if(
+            true,
+            "Copy",
+            icons::COPY,
+            Some("Ctrl+C"),
+            store,
+            copy_selection,
+        ),
+        paste_item(store, takes_files),
         menu_separator().boxed(),
-        menu_item("Rename…")
-            .leading_icon(icons::PENCIL)
-            .shortcut_hint("F2")
-            .on_click(move |cx, _| rename_cursor(cx, store))
+        item_if(
+            changes_entries,
+            "Rename…",
+            icons::PENCIL,
+            Some("F2"),
+            store,
+            |cx, store| rename_cursor(cx, store),
+        ),
+        item_if(
+            changes_entries,
+            "Duplicate",
+            icons::COPY_PLUS,
+            None,
+            store,
+            duplicate_selection,
+        ),
+        menu_item_disabled("Compress")
+            .leading_icon(icons::ARCHIVE)
             .boxed(),
-        item("Duplicate", icons::COPY_PLUS, store, duplicate_selection),
-        later("Compress", icons::ARCHIVE, store, Deferred::Compress),
         menu_separator().boxed(),
         page_item("Tags", icons::TAG, store, MenuPage::Tags),
         page_item("Send to", icons::SMARTPHONE, store, MenuPage::SendTo),
         menu_separator().boxed(),
-        menu_item("Move to Trash")
-            .leading_icon(icons::TRASH_2)
-            .shortcut_hint("Delete")
-            .on_click(move |cx, _| trash_selection(cx, store))
-            .boxed(),
+        item_if(
+            changes_entries,
+            "Move to Trash",
+            icons::TRASH_2,
+            Some("Delete"),
+            store,
+            trash_selection,
+        ),
         item("Properties", icons::INFO, store, show_properties),
     ]
+}
+
+fn paste_item(store: Store, takes_files: bool) -> AnyView {
+    item_if(
+        takes_files,
+        "Paste",
+        icons::CLIPBOARD_PASTE,
+        Some("Ctrl+V"),
+        store,
+        paste,
+    )
 }
 
 fn trash_items(store: Store) -> Vec<AnyView> {
@@ -239,7 +299,12 @@ fn open_with_items(store: Store, apps: Option<Vec<MenuApp>>) -> Vec<AnyView> {
     items
 }
 
-fn folder_items(store: Store, in_trash: bool) -> Vec<AnyView> {
+fn folder_items(store: Store, in_trash: bool, abilities: FolderAbilities) -> Vec<AnyView> {
+    let FolderAbilities {
+        takes_files,
+        has_entries,
+        ..
+    } = abilities;
     let hidden_label = move |runtime: &mut Runtime| {
         if store.show_hidden.get(runtime) {
             "Hide Hidden Files"
@@ -251,28 +316,32 @@ fn folder_items(store: Store, in_trash: bool) -> Vec<AnyView> {
         ViewMode::Grid => "View as List",
         ViewMode::List => "View as Icons",
     };
-    let first = if in_trash {
-        item("Empty Trash", icons::TRASH_2, store, empty_trash)
+    let mut items = if in_trash {
+        vec![item_if(
+            has_entries,
+            "Empty Trash",
+            icons::TRASH_2,
+            None,
+            store,
+            empty_trash,
+        )]
     } else {
-        menu_item("New Folder")
-            .leading_icon(icons::FOLDER_PLUS)
-            .shortcut_hint("Shift+Ctrl+N")
-            .on_click(move |cx, _| new_folder(cx, store))
-            .boxed()
+        vec![
+            item_if(
+                takes_files,
+                "New Folder",
+                icons::FOLDER_PLUS,
+                Some("Shift+Ctrl+N"),
+                store,
+                new_folder,
+            ),
+            paste_item(store, takes_files),
+        ]
     };
-    let mut items = vec![first];
-    if !in_trash {
-        items.push(
-            menu_item("Paste")
-                .leading_icon(icons::CLIPBOARD_PASTE)
-                .shortcut_hint("Ctrl+V")
-                .on_click(move |cx, _| paste(cx, store))
-                .boxed(),
-        );
-    }
     items.extend([
         menu_item("Select All")
             .shortcut_hint("Ctrl+A")
+            .disabled(!has_entries)
             .on_click(move |cx, _| select_all(cx, store))
             .boxed(),
         menu_separator().boxed(),

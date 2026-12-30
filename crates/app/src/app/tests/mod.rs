@@ -2,6 +2,7 @@ mod browsing;
 mod clipboard;
 mod devices;
 mod drag_drop;
+mod file_menu;
 mod jobs;
 mod opening;
 mod properties;
