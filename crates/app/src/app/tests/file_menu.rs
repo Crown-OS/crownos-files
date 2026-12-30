@@ -106,3 +106,15 @@ fn an_empty_trash_cannot_be_emptied() {
     let rows = ["Empty Trash", "Select All"];
     assert_eq!(dimmed(&mut window, &rows), rows);
 }
+
+#[test]
+fn a_filter_that_hides_every_item_still_allows_emptying_trash() {
+    let mut window = window();
+    super::trash::show_trash(&mut window);
+    window.answer(|cx, store| store.count.set(cx, 0));
+    window.app.settle();
+    assert_eq!(
+        dimmed(&mut window, &["Empty Trash", "Select All"]),
+        ["Select All"]
+    );
+}

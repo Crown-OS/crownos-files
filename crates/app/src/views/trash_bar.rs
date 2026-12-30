@@ -51,7 +51,8 @@ pub fn trash_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
                 // Kit buttons align to the start; center in the bar (crownui#5).
                 .self_center()
                 .disabled(bind(move |runtime: &mut Runtime| {
-                    store.count.get(runtime) == 0
+                    store.count.get(runtime);
+                    store.trash_items.with(runtime, Vec::is_empty)
                 }))
                 .on_click(move |cx, _| empty_trash(cx, store)),
         ))

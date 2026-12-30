@@ -44,6 +44,7 @@ struct FolderAbilities {
     /// New files and folders can go into it.
     takes_files: bool,
     has_entries: bool,
+    has_trash: bool,
 }
 
 /// What the menu shows, rebuilt whenever it changes.
@@ -104,6 +105,7 @@ fn content(runtime: &mut Runtime, store: Store) -> MenuContent {
             changes_entries,
             takes_files: changes_entries && virtual_folder.is_none(),
             has_entries: store.count.get(runtime) > 0,
+            has_trash: store.trash_items.with(runtime, |items| !items.is_empty()),
         },
         apps: match page {
             MenuPage::OpenWith => store.opening.menu_apps.get(runtime),
@@ -318,7 +320,7 @@ fn folder_items(store: Store, in_trash: bool, abilities: FolderAbilities) -> Vec
     };
     let mut items = if in_trash {
         vec![item_if(
-            has_entries,
+            abilities.has_trash,
             "Empty Trash",
             icons::TRASH_2,
             None,
