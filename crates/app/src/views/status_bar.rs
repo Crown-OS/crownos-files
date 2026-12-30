@@ -3,13 +3,9 @@ use crownui::{
     prelude::{Cx, Runtime, Styled, View, hstack, keyed, text},
 };
 
-use crate::{
-    state::Store,
-    util::theme::tint,
-    views::{location_bar::location_bar, metrics::STATUS_HEIGHT},
-};
+use crate::{state::Store, util::theme::tint, views::metrics::STATUS_HEIGHT};
 
-/// The path of the open folder on the left, "16 items, 1 selected" on the right.
+/// "16 items, 1 selected" at the right end.
 pub fn status_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
     let theme = use_theme(cx);
     let summary = move |runtime: &mut Runtime| {
@@ -35,9 +31,9 @@ pub fn status_bar(cx: &mut Cx, store: Store) -> impl View + use<> {
             .enter(|style| style.translate_x(-8.0).opacity(0.0))
             .exit(|style| style.opacity(0.0))
     });
-    hstack((location_bar(cx, store), item_summary))
+    hstack(item_summary)
         .items_center()
-        .gap(12.0)
+        .justify_end()
         .h(STATUS_HEIGHT)
         .shrink(0.0)
         .px(10.0)

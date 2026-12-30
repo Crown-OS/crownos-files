@@ -24,6 +24,7 @@ pub mod location_bar;
 pub mod metrics;
 pub mod open_with_dialog;
 pub mod passphrase_dialog;
+pub mod path_field;
 pub mod pinned_section;
 pub mod properties_dialog;
 pub mod rename_field;

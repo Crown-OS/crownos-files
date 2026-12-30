@@ -19,6 +19,7 @@ use crate::{
         file_jobs::JobCommand,
         fixtures::{mockup_home, mockup_store},
         opener::OpenCommand,
+        path_suggestions::{adopt_suggestions, find_suggestions},
         peers::PeerCommand,
         quick_look::QuickLookCommand,
         search::{Found, SearchRequest, finish_search},
@@ -261,6 +262,28 @@ impl Window {
             .max_by(|one, other| one.bounds.min_y().total_cmp(&other.bounds.min_y()))
             .and_then(|node| node.name.clone())
             .unwrap_or_default()
+    }
+
+    /// Answers the folder suggestions that the path field asks for, as the task worker would,
+    /// until it asks for no more. It drops the other tasks that wait.
+    pub fn serve_folder_suggestions(&mut self) -> &mut Self {
+        loop {
+            let requests: Vec<_> = drain(&mut self.workers.tasks)
+                .into_iter()
+                .filter_map(|task| match task {
+                    Task::SuggestFolders(request) => Some(request),
+                    _ => None,
+                })
+                .collect();
+            if requests.is_empty() {
+                return self;
+            }
+            for request in requests {
+                let found = find_suggestions(request);
+                self.answer(|cx, store| adopt_suggestions(cx, store, found));
+            }
+            self.app.settle();
+        }
     }
 
     /// The latest walk the search box asked the task worker for.

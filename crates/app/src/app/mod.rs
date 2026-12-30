@@ -19,6 +19,7 @@ pub mod navigation;
 pub mod open_plan;
 pub mod opener;
 pub mod opening;
+pub mod path_suggestions;
 #[cfg(feature = "connect")]
 pub mod peer_worker;
 pub mod peers;

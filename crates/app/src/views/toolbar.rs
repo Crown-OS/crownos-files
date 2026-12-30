@@ -159,7 +159,8 @@ fn view_switch(cx: &mut Cx, store: Store) -> impl View + use<> {
     .label("View")
 }
 
-/// Search: an instant filter of this folder, wider while in use, narrower when the header is.
+/// Search: an instant filter of this folder. It grows to both sides while in use, and goes back
+/// to its short width when it loses focus with nothing typed. It narrows with the header.
 fn search_box(store: Store) -> impl View {
     focus_slot(
         search(store.query)
@@ -168,7 +169,9 @@ fn search_box(store: Store) -> impl View {
             .on_submit(move |cx, _| submit_query(cx, store)),
         store.search,
     )
-    .w(bind(move |runtime: &mut Runtime| {
+    .flex_1()
+    .grow(4.0)
+    .max_w(bind(move |runtime: &mut Runtime| {
         let active = store.search.is_focused(runtime)
             || store.query.with(runtime, |query| !query.is_empty());
         if active {

@@ -5,6 +5,7 @@ pub mod clipboard_items;
 pub mod drag_icon;
 pub mod draw_svg;
 pub mod duration_label;
+pub mod folder_suggestions;
 pub mod friendly_date;
 pub mod kind_label;
 pub mod permission_label;

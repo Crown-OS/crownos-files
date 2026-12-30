@@ -6,7 +6,10 @@ use std::path::{Path, PathBuf};
 /// What `typed` points to: `~` expands to `home`, a relative path resolves
 /// against `cwd`, an absolute path stands as it is.
 pub fn resolve_typed_path(typed: &str, home: Option<&Path>, cwd: &Path) -> PathBuf {
-    let path = match typed.strip_prefix('~') {
+    let path = match typed
+        .strip_prefix('~')
+        .filter(|rest| rest.is_empty() || rest.starts_with('/'))
+    {
         Some(rest) => match home {
             Some(home) => home.join(rest.trim_start_matches('/')),
             None => PathBuf::from(typed),
@@ -21,6 +24,11 @@ pub fn resolve_typed_path(typed: &str, home: Option<&Path>, cwd: &Path) -> PathB
         }
     };
     path.canonicalize().unwrap_or(path)
+}
+
+pub fn folder_at(typed: &str, cwd: &Path, home: Option<&Path>) -> Option<PathBuf> {
+    let path = resolve_typed_path(typed, home, cwd);
+    path.is_dir().then_some(path)
 }
 
 /// Whether `typed` names a path rather than a search word.
